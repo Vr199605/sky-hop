@@ -7,7 +7,7 @@ window.__botRun=function(list,assist){
     g.loadLevel(idx);const L=g.level;g.rig.yaw=0;
     L.enemies.forEach(e=>{e.alive=false;});L.solids.forEach(s=>{if(s.kind==='tree')s.alive=false;});
     const isl=L.solids.filter(s=>s.kind==='island');
-    let plats=L.solids.filter(s=>s.alive&&(s.kind==='island'||s.kind==='mover'||(s.kind==='static'&&s.camBlock)));
+    let plats=L.solids.filter(s=>s.alive&&(s.kind==='island'||s.kind==='mover'||s.kind==='crumble'||(s.kind==='static'&&s.camBlock)));
     // remove star woods (laterais a uma ilha)
     plats=plats.filter(s=>{if(s.kind!=='static')return true;const cz=(s.min.z+s.max.z)/2,cx=(s.min.x+s.max.x)/2;
       return !isl.some(i=>cz>i.min.z&&cz<i.max.z&&(cx<i.min.x||cx>i.max.x));});

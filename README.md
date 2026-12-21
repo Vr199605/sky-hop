@@ -20,3 +20,8 @@ Para gerar o `index.html` offline: `npm i three@0.152.2`, copie `node_modules/th
 
 ## Teste de alcançabilidade
 `tools/bot_test.js` é um robô que percorre cada fase gerada (5–25) de plataforma em plataforma com a física real do jogo, sem a ajuda de borda, e aponta trechos impossíveis. `tools/bot_run.py` roda o robô no Chrome via Playwright: `python3 tools/bot_run.py 0` (0 = sem ajuda; 1 = com ajuda). Resultado atual: 21 de 21 fases geradas e a fase 4 completáveis. As fases 1 e 2 usam mola, elevador e pulo de parede, que o robô não usa.
+
+## Novidades
+- Fases especiais: subida vertical, corrida contra o tempo, chuva de moedas e plataformas que caem.
+- Loja de personagem: 6 cores e 6 acessórios, comprados com as moedas das fases.
+- Chefes com golpes próprios (onda de impacto e rajada em círculo), nota de 1 a 3 estrelas por fase, confete e destaque de recorde.
