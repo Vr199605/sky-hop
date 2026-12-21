@@ -5,7 +5,7 @@ Jogo de plataforma 3D em terceira pessoa, em **um único arquivo HTML** (Three.j
 **Jogar:** abra `index.html` no navegador (ou ative o GitHub Pages: Settings → Pages → branch `main`, pasta `/`).
 
 ## Recursos
-- 25 fases em 5 mundos (4 feitas à mão + 21 geradas), 6 temas visuais, mapa de mundos, itens (ímã de moedas, escudo, super pulo), instalável como app (PWA) e offline, mini-chefes e chefes
+- 30 fases em 6 mundos (4 feitas à mão + 21 geradas), 6 temas visuais, mapa de mundos, itens (ímã de moedas, escudo, super pulo), instalável como app (PWA) e offline, mini-chefes e chefes
 - Pulo duplo, pisão, rolamento, mergulho, pulo de parede, agachar
 - Teclado, gamepad e controles de toque
 - Modo fácil para todas as idades: ajuda de borda, seta guia, modo criança, inimigos lentos, velocidade ajustável
@@ -31,3 +31,5 @@ Para gerar o `index.html` offline: `npm i three@0.152.2`, copie `node_modules/th
 - Loja com pré-visualização 3D do personagem; clima por mundo (sprinkles, neve, brasas, vaga-lumes, pétalas).
 - Bloom opcional (EffectComposer empacotado em `tools/pp.min.js`); fica ligado só na qualidade Alta ou em Opções > Brilho extra.
 - Build: `python3 tools/build.py caminho/para/three.min.js`.
+- Mundo 6 "Colinas Quadriculadas" (fases 26 a 30): chão e paredes quadriculados, palmeiras e girassóis, rampas de impulso, linhas de velocidade e chefe final.
+- Efeitos de cinema (bloom, contraste, saturação e vinheta) ligados automaticamente em PC e na qualidade Alta; desligáveis em Opções.
