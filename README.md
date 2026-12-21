@@ -5,7 +5,7 @@ Jogo de plataforma 3D em terceira pessoa, em **um único arquivo HTML** (Three.j
 **Jogar:** abra `index.html` no navegador (ou ative o GitHub Pages: Settings → Pages → branch `main`, pasta `/`).
 
 ## Recursos
-- 25 fases em 5 mundos (4 feitas à mão + 21 geradas), 6 temas visuais, mapa de mundos, mini-chefes e chefes
+- 25 fases em 5 mundos (4 feitas à mão + 21 geradas), 6 temas visuais, mapa de mundos, itens (ímã de moedas, escudo, super pulo), mini-chefes e chefes
 - Pulo duplo, pisão, rolamento, mergulho, pulo de parede, agachar
 - Teclado, gamepad e controles de toque
 - Modo fácil para todas as idades: ajuda de borda, seta guia, modo criança, inimigos lentos, velocidade ajustável
