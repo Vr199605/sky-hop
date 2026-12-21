@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0b1020"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>SKY HOP — Plataforma 3D</title>
@@ -1390,6 +1391,8 @@ LEVELS[1].tips.push({id:'m',when:p=>p.pos.y>14&&p.pos.z<-50,msg:'Mini-chefe! Pis
 LEVELS[2].tips=[{id:'b',when:p=>p.pos.z<-31,msg:'Pise na cabeça do chefe 3 vezes! 👑'},{id:'d',when:p=>p.pos.z<-3,msg:'Z no ar = mergulho · V + pulo = salto alto'}];
 window.__game=new Game();
 })();
+
+try{if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
 </script>
 </body>
 </html>
