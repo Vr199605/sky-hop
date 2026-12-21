@@ -63,6 +63,7 @@ body.touch.playing #touch{display:block}
 @media(min-width:1px){.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}}
 .tile{font:inherit;border:none;border-radius:14px;padding:8px 0;cursor:pointer;color:#fff;background:linear-gradient(#5b8cff,#2f55c4);box-shadow:0 4px 0 #1f3a8a}.tile b{display:block;font-size:22px}.tile small{font-size:12px}.tile.done{background:linear-gradient(#4fd16a,#2a9a48);box-shadow:0 4px 0 #1b6a30}.tile.lock{background:#666b85;box-shadow:0 4px 0 #4a4e66;cursor:not-allowed;opacity:.8}
 #guide{position:fixed;z-index:6;pointer-events:none;color:#ffe066;font-weight:900;font-size:22px;text-align:center;line-height:1.1;text-shadow:0 2px 6px #000,0 0 10px #000;display:none;transform:translate(-50%,-50%)}
+.wmap{display:flex;flex-direction:column;gap:12px;margin:14px 0}.wnode{display:flex;align-items:center;gap:12px;text-align:left;font:inherit;color:#fff;border:none;border-radius:18px;padding:12px 16px;cursor:pointer;background:linear-gradient(#5b8cff,#2f55c4);box-shadow:0 5px 0 #1f3a8a;width:90%}.wnode.r{align-self:flex-end}.wnode.done{background:linear-gradient(#4fd16a,#2a9a48);box-shadow:0 5px 0 #1b6a30}.wnode.lock{background:#666b85;box-shadow:0 5px 0 #4a4e66;cursor:not-allowed}.wnode .wi{font-size:30px}.wnode b{display:block;font-size:17px}.wnode small{font-size:13px;opacity:.85}
 #cap{position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:6;background:rgba(0,0,0,.72);border:1px solid #fff6;padding:6px 16px;border-radius:12px;font-weight:800;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
 body.cb .arrow{color:#2ad4ff}body.cb #warn{background:radial-gradient(ellipse at center,rgba(0,120,255,0) 45%,rgba(0,150,255,.55) 100%)}
 @media (max-width:900px){#hudT{top:58px}#hudL{max-width:70vw}}
@@ -784,10 +785,10 @@ const LEVELS=[
  }}
 ];
 const GEN_NAMES=['Trilha de Algodão','Ponte dos Ventos','Jardim Suspenso','Colinas Gelatinosas','Pico Nevado','Doce Caminho','Ruínas Flutuantes','Cume Dourado','Vale das Molas','Ilhas Gêmeas','Cascata Celeste','Pedras Dançantes','Torre das Nuvens','Passagem Estreita','Floresta Cintilante','Brasas Distantes','Gelo Eterno','Labirinto Doce','Ventania','Salto Final','Trono do Céu'];
-const GEN_THEMES=[THEMES.candy,THEMES.snow,THEMES.day,THEMES.dusk,THEMES.night,THEMES.volcano];
+const GEN_THEMES=[THEMES.candy,THEMES.snow,THEMES.dusk,THEMES.volcano];
 function genLevel(n){
   const r=rng(n*7919+13),d=(n-5)/20,boss=n%5===0,mini=n<15;
-  const theme=GEN_THEMES[n%GEN_THEMES.length],K=Math.min(11,4+((n/3)|0));
+  const theme=n===5?THEMES.day:GEN_THEMES[((n-6)/5)|0],K=Math.min(11,4+((n/3)|0));
   const pick=a=>a[(r()*a.length)|0],ri=(a,b)=>a+r()*(b-a);
   const types=['walker'];if(n>=6)types.push('flyer');if(n>=7)types.push('spiky');if(n>=9)types.push('shooter');
   const plan=[{x:0,z:0,w:12,d:12,top:0,conn:null,gap:0}];let x=0,z=0,top=0,dp=12;
@@ -835,6 +836,7 @@ function genLevel(n){
     }};
 }
 for(let n=5;n<=25;n++)LEVELS.push(genLevel(n));
+const WORLDS=[{n:'Ilhas do Início',e:'🌤️'},{n:'Reino dos Doces',e:'🍬'},{n:'Montanhas Geladas',e:'❄️'},{n:'Dunas do Entardecer',e:'🏜️'},{n:'Vulcão da Noite',e:'🌋'}];
 
 /* ================= JOGADOR ================= */
 class Player{
@@ -1132,6 +1134,7 @@ class Game{
   act(a){
     if(a==='play')this.start(Math.min(this.saveData.unlocked,LEVELS.length-1));
     else if(a==='noop'){}
+    else if(a.startsWith('world'))this.showWorld(parseInt(a.slice(5),10));
     else if(a.startsWith('lvl'))this.start(parseInt(a.slice(3),10));
     else if(a==='resume')this.resume();else if(a==='restart')this.restart();
     else if(a==='next')this.start(this.curLevel+1);else if(a==='menu'){this.state='menu';this.showMenu();}
@@ -1142,10 +1145,18 @@ class Game{
   hide(){this.ov.classList.remove('on');document.body.classList.add('playing');}
   fmt(t){const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1);}
   showMenu(){
-    let lv='<button class="big" data-act="play">▶ CONTINUAR · '+LEVELS[Math.min(this.saveData.unlocked,LEVELS.length-1)].name+'</button><div class="grid">';
-    LEVELS.forEach((L,i)=>{const d=this.saveData.lv[i],lock=i>this.saveData.unlocked&&!this.opt.free;lv+='<button class="tile'+(lock?' lock':'')+(d?' done':'')+'" data-act="lvl'+i+'" title="'+L.name+'"><b>'+(i+1)+'</b><small>'+(lock?'🔒':(d?'⭐'+d.stars:'·'))+'</small></button>';});lv+='</div>';
+    let lv='<button class="big" data-act="play">▶ CONTINUAR · '+LEVELS[Math.min(this.saveData.unlocked,LEVELS.length-1)].name+'</button><div class="wmap">';
+    WORLDS.forEach((W,w)=>{const first=w*5,lock=first>this.saveData.unlocked&&!this.opt.free;let done=0,st=0;for(let i=first;i<first+5;i++){const d=this.saveData.lv[i];if(d){done++;st+=d.stars;}}
+      lv+='<button class="wnode'+(lock?' lock':'')+(done===5?' done':'')+(w%2?' r':'')+'" data-act="world'+w+'"><span class="wi">'+W.e+'</span><span><b>Mundo '+(w+1)+' · '+W.n+'</b><small>'+(lock?'🔒 Termine o mundo anterior':done+'/5 fases · ⭐ '+st)+'</small></span></button>';});lv+='</div>';
     const keys=this.input.isTouch?'<div class="small">Joystick à esquerda · botões à direita · arraste a tela para girar a câmera.</div>':'<div class="keys"><b>WASD / Setas</b><span>Mover</span><b>Espaço</b><span>Pular (segure = mais alto · no ar = duplo · na parede = pulo de parede)</span><b>Shift</b><span>Correr</span><b>X / C / Ctrl</b><span>Pisão (quebra blocos rachados)</span><b>Z</b><span>Rolar no chão · mergulhar no ar</span><b>V</b><span>Agachar (+ pular = salto alto)</span><b>Mouse / Q E</b><span>Câmera</span><b>F</b><span>Recentralizar câmera</span><b>P · R · M · F3</b><span>Pausa · Reiniciar · Mudo · Depurar</span></div>';
     this.show('<div class="logo">SKY<span>HOP</span></div><div class="sub">AVENTURA NAS NUVENS</div>'+lv+'<button class="big alt lv" data-act="opts">⚙ OPÇÕES</button>'+keys);
+  }
+  showWorld(w){
+    const W=WORLDS[w];let h='<h2>'+W.e+' '+W.n+'</h2><div class="sub">MUNDO '+(w+1)+' DE 5</div><div class="grid">',names='';
+    for(let k=0;k<5;k++){const i=w*5+k,d=this.saveData.lv[i],lock=i>this.saveData.unlocked&&!this.opt.free;
+      h+='<button class="tile'+(lock?' lock':'')+(d?' done':'')+'" data-act="lvl'+i+'"><b>'+(k+1)+'</b><small>'+(lock?'🔒':(d?'⭐'+d.stars:'jogar'))+'</small></button>';
+      names+='<div>'+LEVELS[i].name+(d?' — '+this.fmt(d.time):'')+'</div>';}
+    this.show(h+'</div><div class="small" style="font-size:14px;line-height:1.6">'+names+'</div><button class="big alt" data-act="menu">◀ MAPA</button>');
   }
   showPause(){this.show('<h2>PAUSADO</h2><button class="big" data-act="resume">CONTINUAR</button><button class="big alt" data-act="opts">OPÇÕES</button><button class="big alt" data-act="restart">REINICIAR</button><button class="big alt" data-act="menu">MENU</button>');}
   setHud(){
@@ -1167,7 +1178,7 @@ class Game{
   start(i){
     this.audio.init();this.audio.setVols();this.audio.startMusic();this.checkAudio();if(i!==this.curLevel)this.loadLevel(i);else this.resetAll();
     this.audio.setMusic(LEVELS[i].theme.music);
-    this.input.lock();this.state='playing';this.hide();this.clock.getDelta();this.toast(LEVELS[i].name,2800);
+    this.input.lock();this.state='playing';this.hide();this.clock.getDelta();this.toast((i%5===0?'Mundo '+(i/5+1)+': '+WORLDS[i/5].n+' · ':'')+LEVELS[i].name,3400);
   }
   pause(){if(this.state!=='playing')return;this.state='paused';this.input.unlock();this.showPause();}
   resume(){this.state='playing';this.input.lock();this.hide();this.clock.getDelta();}
@@ -1188,7 +1199,7 @@ class Game{
     const rec={time:old?Math.min(old.time,this.time):this.time,coins:Math.max(old?old.coins:0,this.coins),stars:Math.max(old?old.stars:0,this.stars)};
     sd.lv[i]=rec;sd.unlocked=Math.max(sd.unlocked,Math.min(i+1,LEVELS.length-1));this.writeSave();
     const last=i>=LEVELS.length-1;
-    this.show('<h2>'+(last?'VOCÊ ZEROU! 🏆':'FASE COMPLETA! ⭐')+'</h2><div class="stats">Moedas: <b>'+this.coins+'/'+this.level.totalCoins+'</b><br>Estrelas: <b>'+this.stars+'/'+this.level.totalStars+'</b><br>Tempo: <b>'+this.fmt(this.time)+'</b> · Melhor: <b>'+this.fmt(rec.time)+'</b></div>'+(last?'':'<button class="big" data-act="next">PRÓXIMA FASE ▶</button>')+'<button class="big alt" data-act="restart">REPETIR</button><button class="big alt" data-act="menu">MENU</button>');
+    this.show('<h2>'+(last?'VOCÊ ZEROU! 🏆':'FASE COMPLETA! ⭐')+'</h2>'+(((i+1)%5===0)?'<div class="stats">🎉 Mundo concluído: '+WORLDS[(i/5)|0].e+' '+WORLDS[(i/5)|0].n+'!</div>':'')+'<div class="stats">Moedas: <b>'+this.coins+'/'+this.level.totalCoins+'</b><br>Estrelas: <b>'+this.stars+'/'+this.level.totalStars+'</b><br>Tempo: <b>'+this.fmt(this.time)+'</b> · Melhor: <b>'+this.fmt(rec.time)+'</b></div>'+(last?'':'<button class="big" data-act="next">PRÓXIMA FASE ▶</button>')+'<button class="big alt" data-act="restart">REPETIR</button><button class="big alt" data-act="menu">MENU</button>');
   }
   /* ---------- eventos ---------- */
   collect(){this.coins++;this.combo=Math.min(this.combo+1,8);this.comboT=1;this.audio.coin(this.combo);const e=this.$('coins');e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop');e.textContent=this.coins;}
