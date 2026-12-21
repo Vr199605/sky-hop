@@ -13,7 +13,7 @@ window.__botRun=function(list,assist){
       return !isl.some(i=>cz>i.min.z&&cz<i.max.z&&(cx<i.min.x||cx>i.max.x));});
     const zc=s=>{const m=L.movers.find(m=>m.solid===s);return m?m.base.z:(s.min.z+s.max.z)/2;};
     plats.sort((a,b)=>zc(b)-zc(a));
-    const fails=[];
+    const fails=[];let T=0;
     const run=(from,to,maxT)=>{
       const h=1/120;let t=0;
       while(t<maxT){
@@ -31,7 +31,7 @@ window.__botRun=function(list,assist){
         const nb=nearBox(to,pl.pos.x,pl.pos.z),mag=(mx||mz)?(pl.grounded?1:Math.min(1,Math.max(.25,nb/3.5+.2))):0;
         pl.step(h,{x:mx,y:-mz,m:mag,run:nb>5.5,jumpHit:jump,jumpHeld:true,poundHit:false,specialHit:false,crouch:false},L,true);
         t+=h;
-        if(pl.grounded&&pl.standing===to)return true;
+        if(pl.grounded&&pl.standing===to){T+=t;return true;}
         if(pl.pos.y<L.killY)return false;
       }
       return false;
@@ -48,7 +48,7 @@ window.__botRun=function(list,assist){
       }
       if(!done)fails.push({i,from:[a.kind,+((a.min.x+a.max.x)/2).toFixed(1),+((a.min.z+a.max.z)/2).toFixed(1),+a.max.y.toFixed(1)],to:[b.kind,+((b.min.x+b.max.x)/2).toFixed(1),+((b.min.z+b.max.z)/2).toFixed(1),+b.max.y.toFixed(1)]});
     }
-    res.push({lvl:idx+1,platforms:plats.length,fails});
+    res.push({lvl:idx+1,platforms:plats.length,fails,time:+T.toFixed(1)});
   }
   return res;
 };

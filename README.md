@@ -25,3 +25,9 @@ Para gerar o `index.html` offline: `npm i three@0.152.2`, copie `node_modules/th
 - Fases especiais: subida vertical, corrida contra o tempo, chuva de moedas e plataformas que caem.
 - Loja de personagem: 6 cores e 6 acessórios, comprados com as moedas das fases.
 - Chefes com golpes próprios (onda de impacto e rajada em círculo), nota de 1 a 3 estrelas por fase, confete e destaque de recorde.
+- Chefes com aviso no chão (círculo vermelho) antes da onda de impacto; visual próprio por chefe.
+- Corrida com barra de tempo e relógios (+5 s). Desafio opcional por fase (sem dano, rápido ou todas as moedas) com bônus de moedas.
+- Novos inimigos: atirador em linha e espinhos que sobem e descem.
+- Loja com pré-visualização 3D do personagem; clima por mundo (sprinkles, neve, brasas, vaga-lumes, pétalas).
+- Bloom opcional (EffectComposer empacotado em `tools/pp.min.js`); fica ligado só na qualidade Alta ou em Opções > Brilho extra.
+- Build: `python3 tools/build.py caminho/para/three.min.js`.
