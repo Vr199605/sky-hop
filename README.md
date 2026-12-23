@@ -130,3 +130,6 @@ Para gerar o `index.html` offline: `npm i three@0.152.2`, copie `node_modules/th
 
 ## Câmera que segue o boneco (lote 29)
 - Opção "Câmera" (Opções): Automática suave, Segue o boneco (a câmera vai atrás da direção em que você corre; a direção do boneco fica travada enquanto você segura a tecla, então não gira em círculo) ou Manual.
+
+## Zoom acidental no iPhone (lote 30)
+- Bloqueio de zoom por pinça e toque duplo no Safari (iOS ignora `user-scalable=no`) e reset automático se a página ficar ampliada.

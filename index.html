@@ -8,7 +8,7 @@
 <meta name="claude:search" content="Jogo de plataforma 3D em terceira pessoa com três fases: ilhas verdes, deserto ao entardecer e uma arena noturna com chefe. O jogador corre, pula, faz pulo duplo, pisão, mergulho, rolamento e pulo na parede, coleta moedas e estrelas escondidas e derrota inimigos. Visual colorido colorido de plataforma 3D, com controles de toque, teclado e gamepad, e áudio sintetizado.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;height:100%;overflow:hidden;background:#74c0ff;font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{width:100%;height:100%;overflow:hidden;touch-action:none;-webkit-text-size-adjust:100%;background:#74c0ff;font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
 .hud{position:fixed;pointer-events:none;z-index:5;opacity:0;transition:opacity .4s}
 body.playing .hud{opacity:1}
@@ -43,7 +43,7 @@ body.playing #hudR{pointer-events:auto}
 #bossBar div{height:16px;border-radius:9px;background:rgba(0,0,0,.5);border:2px solid #fff;overflow:hidden;margin-top:4px}
 #bossBar i{display:block;height:100%;width:100%;background:linear-gradient(#ff7a8a,#ff2d55);transition:width .3s}
 #dbg{position:fixed;left:10px;top:70px;z-index:9;background:rgba(0,0,0,.65);color:#9fffb0;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;display:none;white-space:pre;pointer-events:none}
-#overlay{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(30,70,160,.35),rgba(8,16,48,.72));backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);overflow:auto}
+#overlay{touch-action:pan-y;position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(30,70,160,.35),rgba(8,16,48,.72));backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);overflow:auto}
 #overlay.on{display:flex}
 .card{background:rgba(16,26,60,.8);border:2px solid rgba(255,255,255,.2);border-radius:28px;padding:26px 34px;text-align:center;max-width:640px;width:94%;box-shadow:0 20px 60px rgba(0,0,30,.5);margin:auto}
 .logo{font-size:60px;font-weight:900;letter-spacing:3px;line-height:1;color:#fff;text-shadow:0 5px 0 #2f6bff,0 9px 0 rgba(0,0,0,.25)}
@@ -1614,6 +1614,12 @@ class Game{
   writeSave(){try{localStorage.setItem('skyhop_save2',JSON.stringify(this.saveData));}catch(_){}}
   /* ---------- UI ---------- */
   ui(){
+    {const noZ=e=>e.preventDefault();['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,noZ,{passive:false}));
+      let lt=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<350&&!(e.target.closest&&e.target.closest('input,select,textarea,button')))e.preventDefault();lt=n;},{passive:false});
+      document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});
+      const vm=document.querySelector('meta[name=viewport]'),base='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';
+      const fix=()=>{if(window.visualViewport&&visualViewport.scale>1.01&&vm){vm.content='width=device-width,initial-scale=1,maximum-scale=1.01,viewport-fit=cover';setTimeout(()=>{vm.content=base;scrollTo(0,0);},60);}};
+      if(window.visualViewport){visualViewport.addEventListener('resize',fix);visualViewport.addEventListener('scroll',()=>{if(visualViewport.scale>1.01)fix();});}}
     this.ov=this.$('overlay');
     this.ov.addEventListener('input',e=>{const t=e.target.closest('[data-opt]');if(!t)return;const k=t.dataset.opt;let v=t.type==='checkbox'?t.checked:t.type==='range'?parseFloat(t.value):t.value;if(k==='diff')v=parseInt(v,10);if(k==='gs'||k==='ts')v=parseFloat(v);this.opt[k]=v;this.saveData.opt=this.opt;this.writeSave();this.applyOpt();});
     {const tg=document.createElement('div');tg.id='ptag';tg.style.cssText='position:fixed;z-index:5;pointer-events:none;transform:translate(-50%,-100%);font:800 13px system-ui,sans-serif;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;display:none;white-space:nowrap';document.body.appendChild(tg);}
