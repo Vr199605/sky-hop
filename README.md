@@ -96,3 +96,6 @@ Para gerar o `index.html` offline: `npm i three@0.152.2`, copie `node_modules/th
 - Inimigos com cores temáticas por mundo (Moto Bug/Buzz Bomber/Crabmeat adaptados).
 - Novos personagens: Amy (pisão gigante), Shadow (20% mais rápido), Metal Sonic (propulsor curto).
 - Controles adaptáveis: Opções → Controles (Automático / Toque / Teclado e mouse); troca para toque sozinho se detectar um toque na tela.
+
+## Correções (lote 22)
+- Bichos "embaixo do mapa": (1) o limite da arena do chefe puxava todos os inimigos para a ilha do chefe; (2) a perseguição deixava andadores saírem da ilha sobre ilhas mais baixas; (3) patrulhas passavam da borda. Agora há verificação de chão ao montar a fase e na perseguição.

@@ -684,8 +684,8 @@ class Enemy{
       const s=Math.sin(this.t*this.w),c=Math.cos(this.t*this.w)*this.range*this.w;
       if(this.axis==='x'){this.pos.x=this.cx+s*this.range;this.yaw=Math.atan2(c,0.0001);}else{this.pos.z=this.cz+s*this.range;this.yaw=Math.atan2(0.0001,c);}
       if(pl&&!(this.g.fx.ghost>0)){const ax=pl.pos.x-this.pos.x,az=pl.pos.z-this.pos.z,ad=Math.hypot(ax,az)||1;if(this.hx===undefined){this.hx=this.cx;this.hz=this.cz;}
-        if(ad<12&&Math.abs(pl.pos.y-this.top)<1.8&&this.stunT<=0){const cs=(this.type==='spiky'?2.5:3.4)*h;{const nx=clamp(this.cx+ax/ad*cs,this.hx-6,this.hx+6),nz=clamp(this.cz+az/ad*cs,this.hz-6,this.hz+6),R=this.range+.9,ex=this.axis==='x'?R:0,ez=this.axis==='z'?R:0;const ok=q=>this.lvl.groundTop(q[0],q[1],this.top+.6)>-Infinity;if(ok([nx+ex,nz+ez])&&ok([nx-ex,nz-ez])&&ok([nx,nz])){this.cx=nx;this.cz=nz;}}
-          const A=this.lvl.arena;if(A){this.cx=clamp(this.cx,A.x0,A.x1);this.cz=clamp(this.cz,A.z0,A.z1);}}}
+        if(ad<12&&Math.abs(pl.pos.y-this.top)<1.8&&this.stunT<=0&&!this.stay){const cs=(this.type==='spiky'?2.5:3.4)*h;{const nx=clamp(this.cx+ax/ad*cs,this.hx-6,this.hx+6),nz=clamp(this.cz+az/ad*cs,this.hz-6,this.hz+6),R=this.range+.9,ex=this.axis==='x'?R:0,ez=this.axis==='z'?R:0;const ok=q=>{const t=this.lvl.groundTop(q[0],q[1],this.top+.6);return t>-Infinity&&Math.abs(t-this.top)<.5;};if(ok([nx+ex,nz+ez])&&ok([nx-ex,nz-ez])&&ok([nx,nz])){this.cx=nx;this.cz=nz;}}
+          if(this.inArena===undefined){const Q=this.lvl.arena;this.inArena=!!Q&&this.hx>=Q.x0-.6&&this.hx<=Q.x1+.6&&this.hz>=Q.z0-.6&&this.hz<=Q.z1+.6;}const A=this.inArena?this.lvl.arena:null;if(A){this.cx=clamp(this.cx,A.x0,A.x1);this.cz=clamp(this.cz,A.z0,A.z1);}}}
       hop=Math.abs(Math.sin(this.t*7))*.12;this.footL.position.z=.1+Math.sin(this.t*7)*.12;this.footR.position.z=.1-Math.sin(this.t*7)*.12;
       this.pos.y=this.top;
     }else if(this.type==='flyer'){
@@ -748,13 +748,28 @@ class Level{
     this.projMat=new THREE.MeshBasicMaterial({color:(game.opt&&game.opt.cb)?0x2ad4ff:0xff7a2f});
     def.build(this);if(!def.kind){for(const e of this.enemies.slice()){if(e.type==='boss'||e.type==='shooter'||e.variant)continue;const c=this.enemy(e.type,e.cx+(e.axis==='x'?0:2.4),e.cz+(e.axis==='x'?2.4:0),e.top,e.axis,e.range,e.w*e.range);c.t=e.t+2.1;}}{const wi=Math.max(0,((this.g.curLevel||0)/5)|0)%7,PAL=[[0xe8467c,0x8a5cff,0x2fc4a8,0xff7a2f],[0xff7ab8,0xffd23f,0x7affc8,0xff5aa0],[0x9fd8ff,0xc9a6ff,0x5ad2ff,0x7ab8ff],[0xe8a53a,0xff8a3a,0xd9b27a,0xc4691e],[0xff3b2f,0xff7a2f,0x8a2f2f,0x5a1a1a],[0x44c767,0xffd23f,0xff4d6d,0x2f8f4a],[0x2fa8ff,0x2fe0c8,0xff8a5a,0x2f5aff]][wi];
       for(const e of this.enemies){const ix={walker:0,flyer:1,shooter:2,spiky:3}[e.type];if(ix!==undefined&&e.mainMat&&e.mainMat.color)e.mainMat.color.set(PAL[ix]);}}
-    this.clearTreeOverlaps();this.finalize();this.makeWeather();
+    this.fixEnemies();this.clearTreeOverlaps();this.finalize();this.makeWeather();
   }
   finalize(){
     const A=this.A,n=Math.max(1,this.coins.length);
     this.coinMesh=new THREE.InstancedMesh(A.geo.coin,[A.mat.coinSide,A.mat.coinFace,A.mat.coinFace],n);this.coinMesh.count=this.coins.length;this.coinMesh.frustumCulled=false;this.group.add(this.coinMesh);
     this.totalCoins=this.coins.length+this.bonus+this.reds.length*2;this.totalStars=this.stars.length+(this.reds.length?1:0);this.placeAll();
   }
+  fixEnemies(){
+    const gt=(x,z,y)=>{let b=-Infinity;for(const s of this.solids){if(!s.alive)continue;const k=s.kind;if(k==='tree'||k==='mover'||k==='crumble'||k==='q'||k==='brick'||k==='wall')continue;if(x<s.min.x||x>s.max.x||z<s.min.z||z>s.max.z)continue;if(s.max.y<=y+.05&&s.max.y>b)b=s.max.y;}return b;};
+    const okAt=(x,z,top)=>{const t=gt(x,z,top+.6);return t>-Infinity&&Math.abs(t-top)<.35;};
+    const solid=(x,z,top,m)=>okAt(x,z,top)&&okAt(x+m,z,top)&&okAt(x-m,z,top)&&okAt(x,z+m,top)&&okAt(x,z-m,top);
+    const keep=[];
+    for(const e of this.enemies){
+      if(e.type==='boss'||e.type==='flyer'){keep.push(e);continue;}
+      let ok=solid(e.cx,e.cz,e.top,.55);
+      if(!ok){for(let r=.5;r<=9&&!ok;r+=.5){for(let a=0;a<16;a++){const x=e.cx+Math.cos(a*.3927)*r,z=e.cz+Math.sin(a*.3927)*r;if(solid(x,z,e.top,.55)){e.cx=x;e.cz=z;ok=true;break;}}}}
+      if(!ok){e.alive=false;e.group.visible=false;if(e.shadow)e.shadow.visible=false;continue;}
+      const sp=e.w*e.range,ax=e.axis==='x';let R=e.range;
+      while(R>.3){const a=ax?[e.cx-R-.55,e.cz]:[e.cx,e.cz-R-.55],b=ax?[e.cx+R+.55,e.cz]:[e.cx,e.cz+R+.55];if(okAt(a[0],a[1],e.top)&&okAt(b[0],b[1],e.top))break;R-=.25;}
+      if(R<=.3){const a=ax?[e.cx-.85,e.cz]:[e.cx,e.cz-.85],b=ax?[e.cx+.85,e.cz]:[e.cx,e.cz+.85];R=(okAt(a[0],a[1],e.top)&&okAt(b[0],b[1],e.top))?.3:.05;}if(R<=.3)e.stay=true;if(R!==e.range){e.range=R;e.w=sp/R;}
+      e.pos.set(e.cx,e.top,e.cz);keep.push(e);}
+    this.enemies=keep;}
   clearTreeOverlaps(){const O=this.solids.filter(s=>s.kind!=='tree');
     for(const t of this.solids){if(t.kind!=='tree')continue;
       for(const o of O){if(t.min.x<o.max.x+.3&&t.max.x>o.min.x-.3&&t.min.z<o.max.z+.3&&t.max.z>o.min.z-.3&&t.min.y<o.max.y-.05&&t.max.y>o.min.y+.05){t.alive=false;break;}}}}
