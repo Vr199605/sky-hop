@@ -48,3 +48,14 @@ Para gerar o `index.html` offline: `npm i three@0.152.2`, copie `node_modules/th
 - **Mundo 7 · Lagoa Cristalina** (fases 31 a 35): gravidade baixa e água com reflexo em tempo real (PC).
 - **Personagem:** roupas por skin, expressões do rosto e comemoração diferente em cada skin.
 - **Qualidade:** pausa e aviso ao virar o celular na vertical, tela cheia, botão de instalar, remapear teclas e alto contraste.
+
+## Novidades (lote 15): armas e correção do tremor
+
+- **Tremor nas plataformas corrigido:** em plataformas que sobem e descem, o personagem agora fica colado no topo (antes era empurrado de um lado para o outro). Plataformas que desmoronam tremem menos e o personagem treme junto.
+- **Caixas de arma 📦** espalhadas pelas fases (e nas fases geradas e no desafio diário). Tecla **B** ou **K**, botão 🔫 no celular, botão quadrado/X do controle, ou botão esquerdo do mouse (com o mouse travado). **Mira automática** com marcador no alvo.
+  - 🫧 **Bolhas**: tiro rápido, segure para metralhar. Espinhosos precisam de 2 acertos.
+  - ❄️ **Raio Gelado**: congela por 5,5 s. Inimigos congelados (até os espinhosos) podem ser pisados ou estilhaçados ao encostar: +3 🪙 no cofre.
+  - 💣 **Granada Pula-Pula**: arco com quique, explosão em área.
+  - ⚡ **Raio em Cadeia**: pula entre até 4 inimigos.
+- Cada inimigo derrotado dá +1 🪙 no cofre da loja e +2 de munição. Bolhas e granadas também destroem as bolas de fogo dos inimigos. Contra os chefes, 3 tiros de bolha tiram 1 ponto de vida; a granada tira 1 ponto por explosão.
+- Tecla de atirar pode ser remapeada em Opções → Remapear teclas.
