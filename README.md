@@ -72,10 +72,10 @@ Para gerar o `index.html` offline: `npm i three@0.152.2`, copie `node_modules/th
 - Novas armas: 🔱 Leque (5 tiros), 🔥 Lança-chamas (atravessa inimigos). Raio e granada também com alcance curto.
 - Inimigos mais agressivos (perseguem de mais longe, atiram mais rápido); fases feitas à mão com o dobro de inimigos; fases geradas mais difíceis.
 - Chefes: mais vida, mais rápidos, sempre usam salto, rajadas e tiros em leque; bolhas precisam de mais acertos.
-- Estilo plataforma/Faísca: 🟢 canos de dobra (fique 0,5 s em cima), 🌟 estrela de invencibilidade (9 s), além de blocos ?, tijolos, molas, pads de velocidade e anéis/moedas.
+- Estilo plataforma/Faísca: 🟢 portais de dobra (fique 0,5 s em cima), 🌟 Sol de invencibilidade (9 s), além de blocos ?, tijolos, molas, pads de velocidade e anéis/moedas.
 
 ## Novidades (lote 18)
-- 🍄 Cogumelo Gigante (cresce, aguenta 1 golpe), 💚 1-Up, 🐥 Aliado que ajuda a atacar (25 s), 🐸 Roupa de Sapo (super pulo), 🍃 Traje Folha (planar), 🌟 Estrela; a cada 50 moedas ganha-se uma vida.
+- 🍄 Fruta Gigante (cresce, aguenta 1 golpe), 💚 Coração extra, 🐥 Aliado que ajuda a atacar (25 s), 🐸 Roupa de Sapo (super pulo), 🍃 Traje Folha (planar), 🌟 Estrela; a cada 50 moedas ganha-se uma vida.
 
 ## Novidades (lote 19)
 - 🐢 Cascos: ao pisar num andador sobra um casco; encoste para chutar (derruba inimigos), pise para parar. Cuidado: casco em movimento machuca.
@@ -111,3 +111,6 @@ Para gerar o `index.html` offline: `npm i three@0.152.2`, copie `node_modules/th
 ## Personagens (lote 24)
 - 4 novos: Cosmo (planador), Luna (pulo alto), Rocky (pesadão), Zefir (veloz).
 - "Meu personagem": nome (aparece sobre a cabeça), 3 cores e habilidade à escolha; no menu e em Opções.
+
+## Visual original (lote 25)
+- Canos viraram Portais de dobra (pedestal roxo com aro de energia); bloco "?" virou bloco de runa ✦; cascos viraram esferas âmbar; Fruta Gigante 🍐, Coração extra ❤️ e Sol ☀️ no lugar de cogumelo, 1-up e estrela; arcos de loop em azul-energia.
