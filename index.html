@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>SKY HOP — Plataforma 3D</title>
-<meta name="claude:search" content="Jogo de plataforma 3D em terceira pessoa com três fases: ilhas verdes, deserto ao entardecer e uma arena noturna com chefe. O jogador corre, pula, faz pulo duplo, pisão, mergulho, rolamento e pulo na parede, coleta moedas e estrelas escondidas e derrota inimigos. Visual colorido estilo Super Mario Odyssey ou Astro Bot, com controles de toque, teclado e gamepad, e áudio sintetizado.">
+<meta name="claude:search" content="Jogo de plataforma 3D em terceira pessoa com três fases: ilhas verdes, deserto ao entardecer e uma arena noturna com chefe. O jogador corre, pula, faz pulo duplo, pisão, mergulho, rolamento e pulo na parede, coleta moedas e estrelas escondidas e derrota inimigos. Visual colorido colorido de plataforma 3D, com controles de toque, teclado e gamepad, e áudio sintetizado.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#74c0ff;font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -297,7 +297,7 @@ THEMES.lagoon={name:'lagoon',water:true,sky:[[0,'#0b2a5e'],[.3,'#1f7fc4'],[.5,'#
   rock:0x2d6f8f,trunk:0x7a5a3c,leaf:[0x1fc2a0,0x35e0b8,0x15a888],bush:0x20b890,cloud:[0xffffff,0xa8d8ff],
   pal:{g:'#7fd45a',b1:'rgba(40,130,40,.18)',b2:'rgba(200,255,150,.18)',bl1:'rgba(30,110,30,.4)',bl2:'rgba(210,255,160,.45)',ck:'rgba(0,0,0,0)',lip:'#a6ee70',lipL:'#3a9a30',d:'#2f7fa8',d1:'rgba(10,50,90,.35)',d2:'rgba(120,200,255,.3)',bot:'#1f5f88'},music:1};
 /* ================= INPUT ================= */
-const W={bolha:{n:'Bolhas',em:'🫧',col:0x7fe8ff,ammo:40,cd:.17,d:'tiro rápido de curto alcance: chegue perto!'},gelo:{n:'Raio Gelado',em:'❄️',col:0xaee6ff,ammo:14,cd:.5,d:'congela! até espinhosos congelados podem ser pisados'},bomba:{n:'Granada Pula-Pula',em:'💣',col:0xff9a3a,ammo:8,cd:.75,d:'explosão em área, mata espinhosos'},raio:{n:'Raio em Cadeia',em:'⚡',col:0xfff06a,ammo:14,cd:.55,d:'o raio pula entre até 4 inimigos próximos'},leque:{n:'Leque',em:'🔱',col:0xff8aff,ammo:16,cd:.55,d:'5 tiros em leque, devastador de perto'},cappy:{n:'Cappy',em:'🎩',col:0xe8353f,ammo:6,cd:.5,d:'acerte um inimigo para capturá-lo como aliado'},chama:{n:'Lança-chamas',em:'🔥',col:0xff7a2f,ammo:70,cd:.07,d:'fogo curtíssimo que atravessa inimigos'}};
+const W={bolha:{n:'Bolhas',em:'🫧',col:0x7fe8ff,ammo:40,cd:.17,d:'tiro rápido de curto alcance: chegue perto!'},gelo:{n:'Raio Gelado',em:'❄️',col:0xaee6ff,ammo:14,cd:.5,d:'congela! até espinhosos congelados podem ser pisados'},bomba:{n:'Granada Pula-Pula',em:'💣',col:0xff9a3a,ammo:8,cd:.75,d:'explosão em área, mata espinhosos'},raio:{n:'Raio em Cadeia',em:'⚡',col:0xfff06a,ammo:14,cd:.55,d:'o raio pula entre até 4 inimigos próximos'},leque:{n:'Leque',em:'🔱',col:0xff8aff,ammo:16,cd:.55,d:'5 tiros em leque, devastador de perto'},cappy:{n:'Chapéu Mágico',em:'🎩',col:0xe8353f,ammo:6,cd:.5,d:'acerte um inimigo para capturá-lo como aliado'},chama:{n:'Lança-chamas',em:'🔥',col:0xff7a2f,ammo:70,cd:.07,d:'fogo curtíssimo que atravessa inimigos'}};
 const KM0={fire:['KeyB','KeyK'],left:['KeyA','ArrowLeft'],right:['KeyD','ArrowRight'],up:['KeyW','ArrowUp'],down:['KeyS','ArrowDown'],jump:['Space','Enter'],pound:['KeyX','KeyC','ControlLeft','ControlRight'],special:['KeyZ'],crouch:['KeyV'],run:['ShiftLeft','ShiftRight'],camL:['KeyQ'],camR:['KeyE'],pause:['KeyP','Escape']};
 const KM_NAMES={fire:'Atirar (quando tiver arma)',left:'Andar para a esquerda',right:'Andar para a direita',up:'Andar para frente',down:'Andar para trás',jump:'Pular',pound:'Pisão',special:'Rolar / mergulhar',crouch:'Agachar',run:'Correr',camL:'Câmera para a esquerda',camR:'Câmera para a direita',pause:'Pausar'};
 function keyName(c){const m={Space:'Espaço',Enter:'Enter',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',ShiftLeft:'Shift esq.',ShiftRight:'Shift dir.',ControlLeft:'Ctrl esq.',ControlRight:'Ctrl dir.',Escape:'Esc',Tab:'Tab',Backspace:'Backspace'};return m[c]||c.replace(/^Key/,'').replace(/^Digit/,'').replace(/^Numpad/,'Num ');}
@@ -714,7 +714,7 @@ class Enemy{
         else{const sp=3.1+(this.hpMax-this.hp)*.7;this.pos.x+=dx/d*sp*h;this.pos.z+=dz/d*sp*h;this.yaw=dampAng(this.yaw,Math.atan2(dx,dz),6,h);
           if(this.chargeCd<=0){this.chargeCd=2.2-(this.hpMax-this.hp)*.3;this.charging=1;this.cdx=dx/d;this.cdz=dz/d;}}
         if(this.slamT<=0&&this.charging<=0){this.slamCd-=h;if(this.slamCd<=0){this.slamCd=4-(this.hpMax-this.hp)*.6;this.slamT=1.1;this.lvl.warnAt(this.pos.x,this.top,this.pos.z,1.1);this.g.audio.warn();this.g.cap('⚠ O chefe vai pular! Pule quando a onda chegar!');}}
-        if(this.jr&&this.slamT<=0&&this.charging<=0){this.jrCd=(this.jrCd===undefined?3:this.jrCd)-h;if(this.jrCd<=0){this.jrCd=4-(this.hpMax-this.hp)*.3;for(const o of [-.3,0,.3]){const an=Math.atan2(dx,dz)+o;this.g.spawnShell(this.pos.x+Math.sin(an)*1.6,this.top,this.pos.z+Math.cos(an)*1.6,Math.sin(an),Math.cos(an),true,7.5);}this.g.audio.shoot();this.g.cap('🐢 Bowser Jr. lançou cascos! Pule em cima deles!');}}
+        if(this.jr&&this.slamT<=0&&this.charging<=0){this.jrCd=(this.jrCd===undefined?3:this.jrCd)-h;if(this.jrCd<=0){this.jrCd=4-(this.hpMax-this.hp)*.3;for(const o of [-.3,0,.3]){const an=Math.atan2(dx,dz)+o;this.g.spawnShell(this.pos.x+Math.sin(an)*1.6,this.top,this.pos.z+Math.cos(an)*1.6,Math.sin(an),Math.cos(an),true,7.5);}this.g.audio.shoot();this.g.cap('🐢 Pequeno Rei lançou cascos! Pule em cima deles!');}}
         if(this.slamT<=0){this.spinCd-=h;if(this.spinCd<=0){this.spinCd=2.8-(this.hpMax-this.hp)*.3;const o=this.t;for(let q=0;q<8;q++){const an=o+q*.7854;this.lvl.fire(this.pos.x,this.pos.y+1.2,this.pos.z,this.pos.x+Math.sin(an)*10,this.pos.y+1.2,this.pos.z+Math.cos(an)*10,5.5);}this.g.audio.shoot();}}
         {this.fireT-=h;if(this.fireT<=0){this.fireT=1.5;const b=Math.atan2(dx,dz);for(const a of [-.7,-.35,0,.35,.7]){const an=b+a;this.lvl.fire(this.pos.x,this.pos.y+1.4,this.pos.z,this.pos.x+Math.sin(an)*10,this.pos.y+1,this.pos.z+Math.cos(an)*10,7);}this.g.audio.shoot();}}
       }
@@ -1233,7 +1233,7 @@ function makeDaily(key){let h=2166136261;for(const c of key){h^=c.charCodeAt(0);
 [120,150,100,160].forEach((v,i)=>{LEVELS[i].par=v;});
 const SKINS=[{id:'azul',n:'Clássico',price:0,B:0x2f6bff,O:0xff8a1f,Y:0xffd23f},{id:'verm',n:'Vermelho',price:30,B:0xe8353f,O:0x2b2b3a,Y:0xffffff},{id:'verde',n:'Verde',price:60,B:0x2fbf5a,O:0xffd23f,Y:0xffffff},{id:'roxo',n:'Roxo',price:100,B:0x8a4dff,O:0x2fe0d0,Y:0xffe14d},{id:'rosa',n:'Rosa',price:150,B:0xff5fa8,O:0xffffff,Y:0x7ad8ff},{id:'ouro',n:'Dourado',price:300,B:0xf2b705,O:0x7a4a00,Y:0xffffff,metal:1}];
 SKINS.forEach((k,i)=>{k.cel=i;});
-const CHARS=[['sonic','Sonic (equilibrado)'],['tails','Tails (segure PULAR no ar para voar)'],['knuckles','Knuckles (segure PULAR no ar para planar)'],['amy','Amy (martelo: pisão gigante)'],['shadow','Shadow (20% mais veloz)'],['metal','Metal Sonic (propulsor curto no ar)'],['cosmo','Cosmo (plana devagar no ar)'],['luna','Luna (pulo 18% mais alto)'],['rocky','Rocky (pesadão: pisão grande, mais lento)'],['zefir','Zefir (12% mais veloz)']];
+const CHARS=[['sonic','Faísca (equilibrado)'],['tails','Hélice (segure PULAR no ar para voar)'],['knuckles','Garra (segure PULAR no ar para planar)'],['amy','Martela (martelo: pisão gigante)'],['shadow','Sombra (20% mais veloz)'],['metal','Titânio (propulsor curto no ar)'],['cosmo','Astra (plana devagar no ar)'],['luna','Luna (pulo 18% mais alto)'],['rocky','Rocky (pesadão: pisão grande, mais lento)'],['zefir','Zefir (12% mais veloz)']];
 const ABN=CHARS.map(c=>[c[0],c[1]]);
 const HATS=[{id:'none',n:'Sem acessório',e:'∅',price:0},{id:'cap',n:'Boné',e:'🧢',price:40},{id:'ears',n:'Orelhas de gato',e:'🐱',price:80},{id:'wizard',n:'Chapéu de mago',e:'🧙',price:130},{id:'crown',n:'Coroa',e:'👑',price:200},{id:'halo',n:'Auréola',e:'😇',price:250}];
 const CH_NAMES={nohit:'Sem tomar dano',fast:'Termine rápido',coins:'Pegue todas as moedas'};
@@ -1808,17 +1808,17 @@ class Game{
   applyItem(type){
     if(type.startsWith('w_')){this.giveWeapon(type.slice(2));return;}
     const f=this.fx,p=this.player.pos;this.audio.power();this.particles.burst(p.x,p.y+.6,p.z,16,4,type==='magnet'?0xff4d6d:type==='shield'?0x4dd2ff:type==='clock'?0xffd23f:type==='wing'?0xb48cff:type==='boot'?0xff9a3a:0x7dff6a,.32,.6);
-    if(type==='mushroom'){f.big=true;this.toast('Super Cogumelo! 🍄 você cresceu e aguenta 1 golpe',2600);return;}
+    if(type==='mushroom'){f.big=true;this.toast('Cogumelo Gigante! 🍄 você cresceu e aguenta 1 golpe',2600);return;}
     if(type==='oneup'){if(this.lives<this.maxLives)this.lives++;this.setHud();this.audio.win&&this.audio.coin(8);this.toast('1-UP! 💚 vida extra',2200);return;}
     if(type==='ally'){f.ally=25;this.allyCd=.5;this.toast('Aliado! 🐥 ajuda você a atacar por 25 s',2600);return;}
     if(type==='air'){this.breath=10;this.toast('Bolha de ar! 🫧 fôlego cheio',1600);return;}
     if(type==='sh_fogo'){f.shield=true;f.el='fogo';this.toast('Escudo de Fogo! 🌋 imune a tiros inimigos',2600);return;}
     if(type==='sh_agua'){f.shield=true;f.el='agua';f.shN=2;this.toast('Escudo de Água! 🌊 aguenta 3 golpes',2600);return;}
     if(type==='sh_raio'){f.shield=true;f.el='raio';f.magnet=Math.max(f.magnet,25);this.toast('Escudo de Raio! 🌩️ atrai moedas',2600);return;}
-    if(type==='emerald'){const sv=this.saveData;sv.em=sv.em||[];const idx=Math.max(0,Math.min(6,Math.round((this.curLevel+1)/5)-1));if(!sv.em.includes(idx)){sv.em.push(idx);this.writeSave();}this.setHud();this.toast('💎 Esmeralda do Caos! '+sv.em.length+'/7'+(sv.em.length>=7?' — com 50 anéis você vira SUPER!':''),3200);return;}
+    if(type==='emerald'){const sv=this.saveData;sv.em=sv.em||[];const idx=Math.max(0,Math.min(6,Math.round((this.curLevel+1)/5)-1));if(!sv.em.includes(idx)){sv.em.push(idx);this.writeSave();}this.setHud();this.toast('💎 Gema Estelar! '+sv.em.length+'/7'+(sv.em.length>=7?' — com 50 anéis você vira SUPER!':''),3200);return;}
     if(type==='hat'){if(Math.random()<.5){f.metal=12;this.toast('Boné Metálico! 🧢 imune a golpes · 12 s',2600);}else{f.ghost=9;this.toast('Boné Fantasma! 👻 inimigos não te perseguem e você é imune · 9 s',3000);}return;}
     if(type==='star'){f.inv=9;this.toast('Estrela! 🌟 invencível por 9 s — derrube tudo!',2600);return;}
-    if(type==='clock'){this.time=Math.max(0,this.time-5);this.toast('+5 segundos! ⏱️',1600);}else if(type==='magnet'){f.magnet=15;this.toast('Ímã de moedas! 🧲 15 s',2200);}else if(type==='wing'){f.wing=8;this.toast('Traje Tanooki! 🍃 segure PULAR no ar para planar · 8 s',2800);}else if(type==='boot'){f.boot=12;this.toast('Bota veloz! 👟 12 s',2200);}else if(type==='jump'){f.jump=15;this.toast('Roupa de Sapo! 🐸 super pulo · 15 s',2200);}else{f.shield=true;f.el=null;this.toast('Escudo! 🛡️ protege de 1 golpe',2200);}
+    if(type==='clock'){this.time=Math.max(0,this.time-5);this.toast('+5 segundos! ⏱️',1600);}else if(type==='magnet'){f.magnet=15;this.toast('Ímã de moedas! 🧲 15 s',2200);}else if(type==='wing'){f.wing=8;this.toast('Traje Folha! 🍃 segure PULAR no ar para planar · 8 s',2800);}else if(type==='boot'){f.boot=12;this.toast('Bota veloz! 👟 12 s',2200);}else if(type==='jump'){f.jump=15;this.toast('Roupa de Sapo! 🐸 super pulo · 15 s',2200);}else{f.shield=true;f.el=null;this.toast('Escudo! 🛡️ protege de 1 golpe',2200);}
   }
   /* ---------- ARMAS ---------- */
   initWeapons(){
@@ -1913,7 +1913,7 @@ class Game{
     if(g){const ok=dead>=need&&lvl.enemies.every(e=>e.type!=='boss'||!e.alive);
       if(ok&&!g.active){g.active=true;g.group.visible=true;this.particles.burst(g.x,g.base+3,g.z,40,8,0xffd23f,.5,1.2,6,-5);this.audio.win();this.toast('Meta liberada! ⭐ Corra para a estrela!',3000);}
       else if(!ok&&g.active){g.active=false;g.group.visible=false;}}
-    for(const it of lvl.items)if(it.hid&&this.coins>=Math.ceil(lvl.totalCoins*.6)){it.hid=false;it.g.visible=true;this.toast('💎 Fase Especial cumprida! A Esmeralda apareceu!',3200);}
+    for(const it of lvl.items)if(it.hid&&this.coins>=Math.ceil(lvl.totalCoins*.6)){it.hid=false;it.g.visible=true;this.toast('💎 Fase Especial cumprida! A Gema apareceu!',3200);}
     {const p=this.player.pos;let inG=null;for(const z of lvl.gas)if(Math.abs(p.x-z.x)<z.w/2&&Math.abs(p.z-z.z)<z.d/2&&p.y>z.top-1&&p.y<z.top+6){inG=z;break;}
       if(this.breath===undefined)this.breath=10;const ap=this.$('airp');
       if(inG){if(this.breath>=10)this.cap('☁️ Gás tóxico! Pegue as bolhas de ar 🫧');this.breath=Math.max(0,this.breath-dt);if(this.breath<=0){this.airT=(this.airT||0)-dt;if(this.airT<=0){this.airT=1.8;this.hurtPlayer(0,1);}}}

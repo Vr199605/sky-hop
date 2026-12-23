@@ -72,29 +72,29 @@ Para gerar o `index.html` offline: `npm i three@0.152.2`, copie `node_modules/th
 - Novas armas: 🔱 Leque (5 tiros), 🔥 Lança-chamas (atravessa inimigos). Raio e granada também com alcance curto.
 - Inimigos mais agressivos (perseguem de mais longe, atiram mais rápido); fases feitas à mão com o dobro de inimigos; fases geradas mais difíceis.
 - Chefes: mais vida, mais rápidos, sempre usam salto, rajadas e tiros em leque; bolhas precisam de mais acertos.
-- Estilo Mario/Sonic: 🟢 canos de dobra (fique 0,5 s em cima), 🌟 estrela de invencibilidade (9 s), além de blocos ?, tijolos, molas, pads de velocidade e anéis/moedas.
+- Estilo plataforma/Faísca: 🟢 canos de dobra (fique 0,5 s em cima), 🌟 estrela de invencibilidade (9 s), além de blocos ?, tijolos, molas, pads de velocidade e anéis/moedas.
 
 ## Novidades (lote 18)
-- 🍄 Super Cogumelo (cresce, aguenta 1 golpe), 💚 1-Up, 🐥 Aliado que ajuda a atacar (25 s), 🐸 Roupa de Sapo (super pulo), 🍃 Traje Tanooki (planar), 🌟 Estrela; a cada 50 moedas ganha-se uma vida.
+- 🍄 Cogumelo Gigante (cresce, aguenta 1 golpe), 💚 1-Up, 🐥 Aliado que ajuda a atacar (25 s), 🐸 Roupa de Sapo (super pulo), 🍃 Traje Folha (planar), 🌟 Estrela; a cada 50 moedas ganha-se uma vida.
 
 ## Novidades (lote 19)
 - 🐢 Cascos: ao pisar num andador sobra um casco; encoste para chutar (derruba inimigos), pise para parar. Cuidado: casco em movimento machuca.
 - ✨ Blocos secretos invisíveis (aparecem ao bater a cabeça por baixo, com moedas).
 - 🧢 Bonés temporários (Metálico = imune; Fantasma = imune e inimigos não perseguem).
-- 🎩 Cappy: arma que captura um inimigo e o torna seu aliado por 22 s.
-- 🐢 Bowser Jr. como chefe das fases 10, 20 e 30: lança cascos contra você.
+- 🎩 Chapéu Mágico: arma que captura um inimigo e o torna seu aliado por 22 s.
+- 🐢 Pequeno Rei como chefe das fases 10, 20 e 30: lança cascos contra você.
 
 ## Novidades (lote 20)
 - Meta só libera após derrotar 60% dos bichos (⚔️ no HUD) e o chefe; agora TODAS as fases têm chefe (mini-chefes fora das fases 15, 20, 25, 30, 35).
 - 💍 Anéis (moedas) funcionam como escudo: ao ser atingido você perde os anéis; sem anéis perde vida.
 - Monitores com escudos elementais: 🌋 Fogo (imune a tiros), 🌊 Água (3 golpes), 🌩️ Raio (ímã).
-- 💎 7 Esmeraldas do Caos (fases 5,10,...,35): com as 7 e 50 anéis você vira SUPER (invencível e veloz enquanto houver anéis).
-- Personagens (Opções): Sonic, Tails (voa), Knuckles (plana).
+- 💎 7 Gemas Estelares (fases 5,10,...,35): com as 7 e 50 anéis você vira SUPER (invencível e veloz enquanto houver anéis).
+- Personagens (Opções): Faísca, Hélice (voa), Garra (plana).
 
 ## Novidades (lote 21)
 - 🌀 Looping (anel dourado: impulso + 5 anéis), 🛤️ trilhos para deslizar sobre vãos (pule para sair), 🗺️ rotas secretas laterais com prêmios, ☁️ zonas de gás tóxico com fôlego e bolhas de ar 🫧, 💎 "Fase Especial" (esmeralda só aparece com 60% das moedas).
 - Inimigos com cores temáticas por mundo (Moto Bug/Buzz Bomber/Crabmeat adaptados).
-- Novos personagens: Amy (pisão gigante), Shadow (20% mais rápido), Metal Sonic (propulsor curto).
+- Novos personagens: Martela (pisão gigante), Sombra (20% mais rápido), Titânio (propulsor curto).
 - Controles adaptáveis: Opções → Controles (Automático / Toque / Teclado e mouse); troca para toque sozinho se detectar um toque na tela.
 
 ## Correções (lote 22)
