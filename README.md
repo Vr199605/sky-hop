@@ -90,3 +90,9 @@ Para gerar o `index.html` offline: `npm i three@0.152.2`, copie `node_modules/th
 - Monitores com escudos elementais: 🌋 Fogo (imune a tiros), 🌊 Água (3 golpes), 🌩️ Raio (ímã).
 - 💎 7 Esmeraldas do Caos (fases 5,10,...,35): com as 7 e 50 anéis você vira SUPER (invencível e veloz enquanto houver anéis).
 - Personagens (Opções): Sonic, Tails (voa), Knuckles (plana).
+
+## Novidades (lote 21)
+- 🌀 Looping (anel dourado: impulso + 5 anéis), 🛤️ trilhos para deslizar sobre vãos (pule para sair), 🗺️ rotas secretas laterais com prêmios, ☁️ zonas de gás tóxico com fôlego e bolhas de ar 🫧, 💎 "Fase Especial" (esmeralda só aparece com 60% das moedas).
+- Inimigos com cores temáticas por mundo (Moto Bug/Buzz Bomber/Crabmeat adaptados).
+- Novos personagens: Amy (pisão gigante), Shadow (20% mais rápido), Metal Sonic (propulsor curto).
+- Controles adaptáveis: Opções → Controles (Automático / Toque / Teclado e mouse); troca para toque sozinho se detectar um toque na tela.
