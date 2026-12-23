@@ -76,3 +76,10 @@ Para gerar o `index.html` offline: `npm i three@0.152.2`, copie `node_modules/th
 
 ## Novidades (lote 18)
 - 🍄 Super Cogumelo (cresce, aguenta 1 golpe), 💚 1-Up, 🐥 Aliado que ajuda a atacar (25 s), 🐸 Roupa de Sapo (super pulo), 🍃 Traje Tanooki (planar), 🌟 Estrela; a cada 50 moedas ganha-se uma vida.
+
+## Novidades (lote 19)
+- 🐢 Cascos: ao pisar num andador sobra um casco; encoste para chutar (derruba inimigos), pise para parar. Cuidado: casco em movimento machuca.
+- ✨ Blocos secretos invisíveis (aparecem ao bater a cabeça por baixo, com moedas).
+- 🧢 Bonés temporários (Metálico = imune; Fantasma = imune e inimigos não perseguem).
+- 🎩 Cappy: arma que captura um inimigo e o torna seu aliado por 22 s.
+- 🐢 Bowser Jr. como chefe das fases 10, 20 e 30: lança cascos contra você.
