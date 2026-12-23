@@ -462,7 +462,7 @@ class Particles{
       fragmentShader:'varying float vA;varying vec3 vC;void main(){float r=length(gl_PointCoord-0.5);if(r>0.5)discard;gl_FragColor=vec4(vC,smoothstep(0.5,0.2,r)*vA);}'});
     this.points=new THREE.Points(g,this.mat);this.points.frustumCulled=false;this.points.renderOrder=5;scene.add(this.points);
   }
-  emit(x,y,z,vx,vy,vz,life,size,hex,grav=-8,drag=1.5){
+  emit(x,y,z,vx,vy,vz,life,size,hex,grav=-8,drag=1.5){if(this.low&&Math.random()<.55)return;
     const i=this.next;this.next=(this.next+1)%this.max;const k=i*3,c=hexRGB(hex);
     this.pos[k]=x;this.pos[k+1]=y;this.pos[k+2]=z;this.vel[k]=vx;this.vel[k+1]=vy;this.vel[k+2]=vz;
     this.col[k]=c[0];this.col[k+1]=c[1];this.col[k+2]=c[2];this.life[i]=life;this.mlife[i]=life;this.base[i]=size;this.size[i]=size;this.alpha[i]=1;this.grav[i]=grav;this.drag[i]=drag;
@@ -823,7 +823,7 @@ class Level{
     if(pl&&this.loops.length)for(const l of this.loops){l.cd-=h;l.m.rotation.z+=h*1.2;if(l.cd<=0&&Math.hypot(pl.pos.x-l.x,pl.pos.z-l.z)<1.6&&Math.abs(pl.pos.y+.8-l.y)<2.2){l.cd=2;{const sp=Math.hypot(pl.vel.x,pl.vel.z);if(sp>2){pl.boostT=.45;pl.boostDir=pl.boostDir||{x:0,z:0};pl.boostDir.x=pl.vel.x/sp;pl.boostDir.z=pl.vel.z/sp;}}this.g.rings=(this.g.rings||0)+5;this.g.audio.spring();this.g.particles.ring(l.x,l.y,l.z,14,4,0xffd23f,.4);this.g.cap('🌀 Looping! +5 anéis');}}
     if(pl&&this.pipes.length){this.pipeCd=Math.max(0,(this.pipeCd||0)-h);for(const q of this.pipes){const on=pl.standing===q.s&&pl.grounded;if(!on){q.t=0;q.lock=false;continue;}
       if(q.to&&!q.lock&&this.pipeCd<=0){q.t+=h;if(q.t>.5){q.t=0;this.pipeCd=1.5;const o=q.to;o.lock=true;pl.pos.set(o.x,o.top+1.62,o.z);pl.vel.set(0,6,0);pl.grounded=false;pl.standing=null;this.g.rig.snap(pl.pos);this.g.audio.spring();this.g.particles.ring(o.x,o.top+1.6,o.z,12,4,0x6dff8a,.4);this.g.cap('🟢 Cano de dobra! Você avançou!');}}}}
-    const es=this.g.opt.slow?.6:1;this.time+=h;for(const m of this.movers)this.placeMover(m,h);for(const e of this.enemies)e.update(h*es,pl);
+    const es=(this.g.opt.slow?.6:1)*this.g.dm();this.time+=h;for(const m of this.movers)this.placeMover(m,h);for(const e of this.enemies)e.update(h*es,pl);
     for(const c of this.crumbles){
       if(c.st===0){if(pl&&pl.standing===c.s){c.st=1;c.t=0;}}
       else if(c.st===1){c.t+=h;{const am=.012+.03*Math.min(1,c.t/.6);c.ox=Math.sin(c.t*38)*am;c.oz=Math.cos(c.t*31)*am;c.mesh.position.x=c.x0+c.ox;c.mesh.position.z=c.z0+c.oz;}if(c.t>.75){c.st=2;c.ox=c.oz=0;c.t=0;c.vy=0;c.s.alive=false;this.g.particles.burst(c.x0,c.y0+.5,c.z0,10,3,0xb88a5a,.3,.6,2,-12);}}
@@ -1378,6 +1378,9 @@ class CameraRig{
 }
 
 /* ================= JOGO ================= */
+window.__errs=[];(function(){const push=m=>{try{window.__errs.push(new Date().toLocaleTimeString()+' '+String(m).slice(0,220));if(window.__errs.length>8)window.__errs.shift();}catch(_){}};
+addEventListener('error',e=>push((e.message||'erro')+' @'+(e.lineno||'?')));addEventListener('unhandledrejection',e=>push('promise: '+(e.reason&&e.reason.message||e.reason)));
+const ce=console.error;console.error=function(){push([].join.call(arguments,' '));return ce.apply(console,arguments);};})();
 class Game{
   constructor(){
     this.canvas=document.getElementById('c');
@@ -1465,6 +1468,11 @@ class Game{
     const ar=this.$('arrows');this.arrows=[];for(let i=0;i<4;i++){const d=document.createElement('div');d.className='arrow';d.textContent='▲';ar.appendChild(d);this.arrows.push(d);}
   }
   act(a){
+    if((a==='new'||a==='play')&&!this.saveData.diffSet){this.pendAct=a;this.showDiff();return;}
+    if(a.startsWith('setdiff')){this.opt.diff=parseInt(a.slice(7),10);this.saveData.diffSet=true;this.saveData.opt=this.opt;this.writeSave();this.applyOpt();this.act(this.pendAct||'new');return;}
+    if(a==='bug'){this.showBug();return;}
+    if(a==='bugcopy'){this.copyBug();return;}
+    if(a==='pausemenu'){this.showPause();return;}
     if(a==='new')this.start(0);else if(a==='play')this.start(Math.min(this.saveData.unlocked,NLEV-1));
     else if(a==='noop'){}
     else if(a==='keys')this.showKeys();else if(a==='keyreset'){this.input.km=JSON.parse(JSON.stringify(KM0));this.opt.km=null;this.saveData.opt=this.opt;this.writeSave();this.showKeys();}
@@ -1495,7 +1503,7 @@ class Game{
     WORLDS.forEach((W,w)=>{const first=w*5,lock=first>this.saveData.unlocked&&!this.opt.free;let done=0,st=0;for(let i=first;i<first+5;i++){const d=this.saveData.lv[i];if(d){done++;st+=(d.rate||1);}}
       lv+='<button class="wnode'+(lock?' lock':'')+(done===5?' done':'')+(w%2?' r':'')+'" data-act="world'+w+'"><span class="wi">'+W.e+'</span><span><b>Mundo '+(w+1)+' · '+W.n+'</b><small>'+(lock?'🔒 Termine o mundo anterior':done+'/5 fases · ⭐ '+st+'/15')+'</small></span></button>';});lv+='</div>';
     const keys=this.input.isTouch?'<div class="small">Toque e arraste na metade esquerda: o joystick aparece onde você toca (empurre até o fim para correr) · botões à direita · arraste a metade direita para girar a câmera.</div>':'<div class="keys"><b>WASD / Setas</b><span>Mover</span><b>Espaço</b><span>Pular (segure = mais alto · no ar = duplo · na parede = pulo de parede)</span><b>Shift</b><span>Correr (ou andar, se o correr automático estiver ligado)</span><b>X / C / Ctrl</b><span>Pisão (quebra blocos rachados)</span><b>Z</b><span>Rolar no chão · mergulhar no ar</span><b>B / K</b><span>Atirar (quando pegar uma caixa de arma 📦 · mira automática · mouse travado: botão esquerdo)</span><b>V</b><span>Agachar (+ pular = salto alto)</span><b>Mouse / Q E</b><span>Câmera (clique para travar o mouse · roda = zoom)</span><b>F</b><span>Recentralizar câmera</span><b>P · R · M · F3</b><span>Pausa · Reiniciar · Mudo · Depurar</span></div>';
-    this.show('<div class="logo">SKY<span>HOP</span></div><div class="sub">AVENTURA NAS NUVENS</div>'+lv+(()=>{const d=this.saveData.daily,k=dailyKey(),dn=d&&d.last===k;return '<button class="big alt lv" data-act="daily">📅 DESAFIO DIÁRIO · '+(dn?'✅ melhor '+this.fmt(d.best)+' · 🔥'+d.streak:'novo hoje! +50 🪙')+'</button>';})()+'<button class="big alt lv" data-act="shop">🎨 PERSONAGEM · 🪙 '+this.saveData.bank+'</button><button class="big alt lv" data-act="opts">⚙ OPÇÕES</button>'+(this.canInstall()?'<button class="big alt lv" data-act="install">📲 INSTALAR O JOGO</button>':'')+((document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)?'<button class="big alt lv" data-act="fs">⛶ TELA CHEIA</button>':'')+keys);
+    this.show('<div class="logo">SKY<span>HOP</span></div><div class="sub">AVENTURA NAS NUVENS</div>'+lv+(()=>{const d=this.saveData.daily,k=dailyKey(),dn=d&&d.last===k;return '<button class="big alt lv" data-act="daily">📅 DESAFIO DIÁRIO · '+(dn?'✅ melhor '+this.fmt(d.best)+' · 🔥'+d.streak:'novo hoje! +50 🪙')+'</button>';})()+'<button class="big alt lv" data-act="shop">🎨 PERSONAGEM · 🪙 '+this.saveData.bank+'</button><button class="big alt lv" data-act="opts">⚙ OPÇÕES</button><button class="big alt" data-act="bug">🐞 REPORTAR BUG</button>'+(this.canInstall()?'<button class="big alt lv" data-act="install">📲 INSTALAR O JOGO</button>':'')+((document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)?'<button class="big alt lv" data-act="fs">⛶ TELA CHEIA</button>':'')+keys);
   }
   initPreview(){
     if(this.pv)return;const sc=new THREE.Scene();sc.background=new THREE.Color(0x1d3470);
@@ -1537,7 +1545,13 @@ class Game{
       names+='<div>'+LEVELS[i].name+(d?' — '+this.fmt(d.time):'')+'</div>';}
     this.show(h+'</div><div class="small" style="font-size:14px;line-height:1.6">'+names+'</div><button class="big alt" data-act="menu">◀ MAPA</button>');
   }
-  showPause(){this.show('<h2>PAUSADO</h2><button class="big" data-act="resume">CONTINUAR</button><button class="big alt" data-act="opts">OPÇÕES</button><button class="big alt" data-act="restart">REINICIAR</button><button class="big alt" data-act="menu">MENU</button>');}
+  showDiff(){this.show('<h2>ESCOLHA A DIFICULDADE</h2><div class="small">Dá para mudar depois em Opções.</div><button class="big" data-act="setdiff0">🙂 FÁCIL<br><small>inimigos lentos · 8 vidas · 40% dos bichos</small></button><button class="big alt" data-act="setdiff1">😎 NORMAL<br><small>5 vidas · 50% dos bichos</small></button><button class="big alt" data-act="setdiff2">😈 DIFÍCIL<br><small>inimigos rápidos · 3 vidas · 60% dos bichos</small></button>');}
+  ctlText(){const T=this.input.isTouch;return T?'<b>Celular:</b> joystick à esquerda move · PULAR (toque de novo no ar = pulo duplo) · PISÃO no ar · DIVE/ROLL · agachar · botão de arma atira. Arraste a tela livre para girar a câmera.':'<b>Teclado:</b> WASD/setas mover · Espaço pular (2x = duplo) · X ou C pisão · Z mergulho · V agachar · Shift correr · B ou K atirar · Q/E câmera · P pausa · R reiniciar.<br><b>Controle:</b> analógico move · A pula · X/B pisão · gatilho atira.';}
+  bugText(){const l=this.level,L=LEVELS[this.curLevel];const p=this.player&&this.player.pos;return ['SKY HOP bug report','Fase: '+(this.curLevel+1)+' '+(L?L.name:''),'Personagem: '+this.opt.char+' · dificuldade '+this.opt.diff+' · controles '+this.opt.ctl+(this.input.isTouch?' (toque)':''),'Posição: '+(p?[p.x,p.y,p.z].map(v=>v.toFixed(1)).join(', '):'-'),'Vidas '+this.lives+' · moedas '+this.coins+' · anéis '+Math.floor(this.rings||0)+' · mortes/kills '+(this.kills||0)+'/'+(this.killNeed||0),'FPS ~'+(this.perf&&this.perf.ms?Math.round(1000/this.perf.ms):'?')+' · pixelRatio '+(this.pr||0).toFixed(2)+(this.lowMode?' · modo desempenho':''),'Tela: '+innerWidth+'x'+innerHeight+' dpr '+(window.devicePixelRatio||1),'Navegador: '+navigator.userAgent,'Erros: '+(window.__errs.length?'\n  '+window.__errs.join('\n  '):'nenhum')].join('\n');}
+  showBug(){this.bugTxt=this.bugText();this.show('<h2>REPORTAR BUG</h2><div class="small">Copie e mande junto com uma frase do que aconteceu.</div><textarea id="bugta" readonly style="width:100%;height:150px;font-size:11px;border-radius:10px;padding:8px;background:#0e1630;color:#cfe;border:1px solid #456">'+this.bugTxt.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</textarea><button class="big" data-act="bugcopy">📋 COPIAR</button><button class="big alt" data-act="'+(this.state==='paused'?'pausemenu':'menu')+'">◀ VOLTAR</button>');}
+  copyBug(){const t=this.bugTxt||this.bugText(),ta=document.getElementById('bugta'),ok=()=>this.toast('📋 Copiado! Cole na conversa.',2500),fb=()=>{try{ta.focus();ta.select();document.execCommand('copy');ok();}catch(_){this.toast('Selecione o texto e copie',3000);}};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();}
+  showPause(){this.show('<h2>PAUSADO</h2><div class="small" style="font-size:13px;line-height:1.5;text-align:left">'+this.ctlText()+'</div><button class="big" data-act="resume">CONTINUAR</button><button class="big alt" data-act="bug">🐞 REPORTAR BUG</button><button class="big alt" data-act="opts">OPÇÕES</button><button class="big alt" data-act="restart">REINICIAR</button><button class="big alt" data-act="menu">MENU</button>');}
   parNow(){const L=LEVELS[this.curLevel];return L&&L.par?L.par:90;}
   chalOk(){const k=chOf(this.curLevel);return k==='nohit'?this.hits===0:k==='fast'?this.time<=this.parNow():this.coins>=this.level.totalCoins;}
   chalText(){const k=chOf(this.curLevel),ok=this.chalOk(),done=k==='fast'?this.time<=this.parNow():ok;let t='🎯 '+CH_NAMES[k];if(k==='fast')t+=' ('+this.parNow()+' s)';
@@ -1718,9 +1732,29 @@ class Game{
     p.pos.set(r.x0+r.dx*R.t,r.y0+r.dy*R.t+.05,r.z0+r.dz*R.t);p.vel.set(0,0,0);p.yaw=Math.atan2(r.dx,r.dz);p.grounded=false;p.standing=null;
     if(Math.random()<.5)this.particles.emit(p.pos.x,p.pos.y,p.pos.z,0,1.5,0,.25,.18,0xffe066,0,2);}
   killsOk(){return this.kills>=this.killNeed;}
-  gateUpdate(dt){const lvl=this.level;if(!lvl||this.state!=='playing')return;const g=lvl.goal;
-    const others=lvl.enemies.filter(e=>e.type!=='boss'),dead=others.filter(e=>!e.alive||e.dying>0).length,need=Math.ceil(others.length*.6);
-    this.kills=dead;this.killNeed=need;const k=this.$('kills');if(k&&this._kt!==dead+'/'+need){this._kt=dead+'/'+need;k.textContent=dead;this.$('killTot').textContent='/'+need;this.$('killp').style.color=dead>=need?'#9dff9d':'';}
+  dm(){return [.72,.88,1][this.opt.diff]||.88;}
+  tipOnce(id,msg,ms){const sd=this.saveData;sd.seen=sd.seen||{};if(sd.seen[id])return false;sd.seen[id]=1;this.writeSave();this.toast(msg,ms||4600);return true;}
+  safetyNet(dt){const lvl=this.level;for(const e of lvl.enemies){if(!e.alive)continue;const fl=e.type==='flyer',lim=fl?lvl.killY+2:e.top-6;
+      if(e.pos.y<lim||!isFinite(e.pos.y)){const hx=e.hx!==undefined?e.hx:e.cx,hz=e.hz!==undefined?e.hz:e.cz;e.cx=hx;e.cz=hz;e.pos.set(hx,e.top,hz);if(e.vel)e.vel.set(0,0,0);}}
+    if(lvl.items)for(const it of lvl.items){if(it.g&&it.g.position.y<lvl.killY){it.g.position.y=(it.y||0)+1;}}
+    if(this.shells)for(const s of this.shells){if(s.alive&&s.y<lvl.killY){s.alive=false;s.mesh.visible=false;}}}
+  stallHint(dt,dead,need){const lvl=this.level;if(lvl._ld!==dead){lvl._ld=dead;lvl._st=0;lvl._hn=0;}lvl._st=(lvl._st||0)+dt;
+    if(dead>=need||lvl._rel)return;
+    if(lvl._st>45){lvl._hn=(lvl._hn||0)-dt;if(lvl._hn<=0){lvl._hn=7;const p=this.player.pos;let b=null,bd=1e9;for(const e of lvl.enemies){if(e.type==='boss'||!e.alive||e.dying>0)continue;const d=Math.hypot(e.pos.x-p.x,e.pos.z-p.z);if(d<bd){bd=d;b=e;}}
+        if(b){for(let k=0;k<4;k++)this.particles.burst(b.pos.x,b.pos.y+1+k*1.2,b.pos.z,6,1.2,0xffd23f,.45,1,3,-1);
+          const dz=b.pos.z-p.z,dy=b.pos.y-p.y;this.cap('🎯 Faltam '+(need-dead)+' bichos. O mais perto está a '+Math.round(bd)+' m '+(Math.abs(dz)<3?'ao lado':dz<0?'mais adiante':'para trás')+(Math.abs(dy)>3?(dy>0?' e mais alto':' e mais baixo'):'')+' ✨');}}}
+    if(lvl._st>150&&need-dead<=3){lvl._rel=true;this.toast('Meta liberada! Os bichos restantes foram dispensados.',3200);}}
+  mechTips(){const lvl=this.level,p=this.player.pos,near=(a,r)=>a&&a.some(q=>Math.hypot(((q.x!==undefined?q.x:q.x0)-p.x),((q.z!==undefined?q.z:q.z0)-p.z))<r&&Math.abs((q.y!==undefined?q.y:q.y0)-p.y)<8);
+    if(performance.now()<(this.toastUntil||0))return;
+    if((this.rings||0)>0&&this.tipOnce('t_ring','💍 Anéis protegem: ao tomar dano você perde os anéis, mas não a vida!'))return;
+    if(this.fx.shield&&this.tipOnce('t_sh','🛡️ Escudo: absorve 1 golpe. Os elementais (🔥💧⚡) fazem mais.'))return;
+    if(near(lvl.loops,9)&&this.tipOnce('t_loop','🌀 Passe pelo anel dourado em velocidade para ganhar impulso!'))return;
+    if(near(lvl.rails,9)&&this.tipOnce('t_rail','🛤️ Trilho: pule em cima e deslize até o fim. Pule para sair!'))return;
+    if(lvl.gas&&lvl.gas.some(z=>Math.abs(p.x-z.x)<z.w/2+7&&Math.abs(p.z-z.z)<z.d/2+7)&&this.tipOnce('t_gas','☁️ Gás tóxico: o fôlego acaba em 10 s. Pegue as bolhas 🫧!'))return;
+    if(near(lvl.pipes,6)&&this.tipOnce('t_pipe','🟢 Cano: fique em cima e agache para viajar.'))return;}
+  gateUpdate(dt){const lvl=this.level;if(!lvl||this.state!=='playing')return;const g=lvl.goal;this.safetyNet(dt);this.mechTips();
+    const others=lvl.enemies.filter(e=>e.type!=='boss'),dead=others.filter(e=>!e.alive||e.dying>0).length;let need=Math.ceil(others.length*([.4,.5,.6][this.opt.diff]||.5));if(lvl._rel)need=Math.min(need,dead);
+    this.stallHint(dt,dead,need);this.kills=dead;this.killNeed=need;const k=this.$('kills');if(k&&this._kt!==dead+'/'+need){this._kt=dead+'/'+need;k.textContent=dead;this.$('killTot').textContent='/'+need;this.$('killp').style.color=dead>=need?'#9dff9d':'';}
     const rg=this.$('rings');if(rg){const rv=Math.floor(this.rings||0);if(this._rt!==rv){this._rt=rv;rg.textContent=rv;}}
     if(g){const ok=dead>=need&&lvl.enemies.every(e=>e.type!=='boss'||!e.alive);
       if(ok&&!g.active){g.active=true;g.group.visible=true;this.particles.burst(g.x,g.base+3,g.z,40,8,0xffd23f,.5,1.2,6,-5);this.audio.win();this.toast('Meta liberada! ⭐ Corra para a estrela!',3000);}
@@ -1982,10 +2016,12 @@ class Game{
     if(this.useBloom()&&this.initComposer()){try{this.composer.render();return;}catch(e){this.bloomBad=true;this.renderer.setRenderTarget(null);}}
     this.renderer.render(this.scene,this.camera);
   }
+  setLow(on){this.lowMode=on;this.particles.low=on;this.sun.castShadow=!on;this.reflBad=on||this.reflBad;this.bloomAuto=on?false:this.bloomAuto;if(on)this.toast('⚙️ Modo desempenho ativado (sem sombras, menos efeitos)',3500);}
   perfTick(raw){
     if(raw>.25)return;const P=this.perf;if(this.noAuto){P.a=0;P.f=0;return;}P.a+=raw;P.f++;
     if(P.a>=1.0){const avg=P.a/P.f*1000;P.ms=avg;
       if(avg>24&&this.bloomAuto!==false&&this.composer&&(this.opt.bloom||'auto')==='auto'&&this.opt.q==='auto')this.bloomAuto=false;
+      if(avg>26&&this.pr<=.85&&!this.lowMode&&this.opt.q==='auto'){P.bad=(P.bad||0)+1;if(P.bad>=3)this.setLow(true);}else if(avg<=26)P.bad=0;
       if(avg>19.5&&this.pr>.7){this.pr=Math.max(.7,this.pr-.15);this.renderer.setPixelRatio(this.pr);this.resize();}
       else if(avg<11.5&&this.pr<this.maxPR){this.pr=Math.min(this.maxPR,this.pr+.1);this.renderer.setPixelRatio(this.pr);this.resize();}
       P.a=0;P.f=0;}

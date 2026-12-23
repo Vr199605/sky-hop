@@ -99,3 +99,11 @@ Para gerar o `index.html` offline: `npm i three@0.152.2`, copie `node_modules/th
 
 ## Correções (lote 22)
 - Bichos "embaixo do mapa": (1) o limite da arena do chefe puxava todos os inimigos para a ilha do chefe; (2) a perseguição deixava andadores saírem da ilha sobre ilhas mais baixas; (3) patrulhas passavam da borda. Agora há verificação de chão ao montar a fase e na perseguição.
+
+## Melhorias (lote 23)
+- Escolha de dificuldade na primeira jogada (Fácil/Normal/Difícil): muda velocidade dos inimigos, vidas e % de bichos para liberar a meta.
+- Botão "Reportar bug" (menu e pausa): copia fase, personagem, aparelho, FPS e últimos erros.
+- Rede de segurança: inimigo/item/casco que cai abaixo do mapa volta ao lugar ou some.
+- Meta travada: após 45 s sem progresso, aponta o bicho mais perto; após 150 s com até 3 faltando, libera a meta.
+- Dicas únicas das mecânicas novas (anéis, escudo, looping, trilho, gás, cano) e resumo dos controles na pausa.
+- Modo desempenho automático (sem sombras/reflexo, menos partículas) se o FPS continuar baixo.
