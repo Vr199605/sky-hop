@@ -107,3 +107,7 @@ Para gerar o `index.html` offline: `npm i three@0.152.2`, copie `node_modules/th
 - Meta travada: após 45 s sem progresso, aponta o bicho mais perto; após 150 s com até 3 faltando, libera a meta.
 - Dicas únicas das mecânicas novas (anéis, escudo, looping, trilho, gás, cano) e resumo dos controles na pausa.
 - Modo desempenho automático (sem sombras/reflexo, menos partículas) se o FPS continuar baixo.
+
+## Personagens (lote 24)
+- 4 novos: Cosmo (planador), Luna (pulo alto), Rocky (pesadão), Zefir (veloz).
+- "Meu personagem": nome (aparece sobre a cabeça), 3 cores e habilidade à escolha; no menu e em Opções.
