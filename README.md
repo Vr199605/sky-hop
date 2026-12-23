@@ -129,4 +129,4 @@ Para gerar o `index.html` offline: `npm i three@0.152.2`, copie `node_modules/th
 - Música acelera perto de chefe ou com 1 vida; botão "Desafiar um amigo" ao vencer fase.
 
 ## Câmera que segue o boneco (lote 29)
-- Opção "Câmera" (Opções): Automática suave, Segue o boneco (A/D ou joystick giram a câmera, sem mouse) ou Manual.
+- Opção "Câmera" (Opções): Automática suave, Segue o boneco (a câmera vai atrás da direção em que você corre; a direção do boneco fica travada enquanto você segura a tecla, então não gira em círculo) ou Manual.
