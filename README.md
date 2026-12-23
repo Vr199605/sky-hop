@@ -38,3 +38,13 @@ Para gerar o `index.html` offline: `npm i three@0.152.2`, copie `node_modules/th
 - **Celular:** joystick flutuante (aparece onde você toca na metade esquerda, acompanha o dedo), empurrar até o fim corre sozinho, botões maiores com área segura de notch, tamanho ajustável, modo canhoto, vibração e câmera automática.
 - **PC:** correr automático opcional (Shift anda), roda do mouse dá zoom, botão esquerdo rola/mergulha e direito faz pisão (com mouse travado), Enter também pula, inverter câmera vertical.
 - **Controle (gamepad):** direcional digital, zona morta radial, correr proporcional ao analógico e vibração.
+
+### Novidades (lote 4-14)
+- **Tutorial** na fase 1 (andar, pulo, pulo duplo, pisão e rolagem), com bônus de 10 moedas.
+- **Checkpoints** mais frequentes nas fases de corrida e a partir da fase 25.
+- **Desafio diário** gerado pela data (mesma fase para todos no dia), com bônus de 50 moedas e sequência de dias.
+- **Fantasma** da melhor corrida de cada fase e **ranking local** dos 5 melhores tempos.
+- **Itens novos:** capacete de voo (segure PULAR no ar) e bota veloz.
+- **Mundo 7 · Lagoa Cristalina** (fases 31 a 35): gravidade baixa e água com reflexo em tempo real (PC).
+- **Personagem:** roupas por skin, expressões do rosto e comemoração diferente em cada skin.
+- **Qualidade:** pausa e aviso ao virar o celular na vertical, tela cheia, botão de instalar, remapear teclas e alto contraste.

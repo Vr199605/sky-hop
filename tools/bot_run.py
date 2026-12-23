@@ -7,8 +7,8 @@ with sync_playwright() as p:
     pg.on('pageerror',lambda e: errs.append(str(e)))
     pg.goto('file:///home/claude/sky-hop/index.html');pg.wait_for_timeout(1500)
     pg.add_script_tag(path='./tools/bot_test.js')
-    r=pg.evaluate("window.__botRun([%s],%s)"%(','.join(str(i) for i in range(4,30)),'true' if assist else 'false'))
+    r=pg.evaluate("window.__botRun([%s],%s)"%(','.join(str(i) for i in range(int(sys.argv[2]) if len(sys.argv)>2 else 4,int(sys.argv[3]) if len(sys.argv)>3 else 35)),'true' if assist else 'false'))
     tot=0
     for x in r:
-        tot+=len(x['fails']);print(x['lvl'],x['platforms'],'FALHAS' if x['fails'] else 'ok',x['fails'][:3])
+        tot+=len(x['fails']);print(x['lvl'],x['platforms'],x.get('time'),'FALHAS' if x['fails'] else 'ok',x['fails'][:3])
     print('total falhas',tot,errs[:3]);b.close()
