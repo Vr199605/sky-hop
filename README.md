@@ -83,3 +83,10 @@ Para gerar o `index.html` offline: `npm i three@0.152.2`, copie `node_modules/th
 - 🧢 Bonés temporários (Metálico = imune; Fantasma = imune e inimigos não perseguem).
 - 🎩 Cappy: arma que captura um inimigo e o torna seu aliado por 22 s.
 - 🐢 Bowser Jr. como chefe das fases 10, 20 e 30: lança cascos contra você.
+
+## Novidades (lote 20)
+- Meta só libera após derrotar 60% dos bichos (⚔️ no HUD) e o chefe; agora TODAS as fases têm chefe (mini-chefes fora das fases 15, 20, 25, 30, 35).
+- 💍 Anéis (moedas) funcionam como escudo: ao ser atingido você perde os anéis; sem anéis perde vida.
+- Monitores com escudos elementais: 🌋 Fogo (imune a tiros), 🌊 Água (3 golpes), 🌩️ Raio (ímã).
+- 💎 7 Esmeraldas do Caos (fases 5,10,...,35): com as 7 e 50 anéis você vira SUPER (invencível e veloz enquanto houver anéis).
+- Personagens (Opções): Sonic, Tails (voa), Knuckles (plana).
