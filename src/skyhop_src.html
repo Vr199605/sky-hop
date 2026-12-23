@@ -12,7 +12,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#74c0ff;font-family:
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
 .hud{position:fixed;pointer-events:none;z-index:5;opacity:0;transition:opacity .4s}
 body.playing .hud{opacity:1}
-#hudL{left:14px;top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:60vw}
+#hudL{left:14px;top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:calc(50vw - 110px)}
 #hudT{left:50%;top:12px;transform:translateX(-50%)}
 #hudR{right:14px;top:12px;display:flex;gap:8px;pointer-events:none}
 body.playing #hudR{pointer-events:auto}
@@ -62,7 +62,7 @@ h2{font-size:40px;font-weight:900;margin-bottom:10px;text-shadow:0 4px 0 rgba(0,
 .stats{font-size:19px;line-height:1.7;margin:8px 0 14px}
 #touch{position:fixed;inset:0;z-index:6;pointer-events:none;display:none;--sr:max(22px,env(safe-area-inset-right,0px));--sl:max(22px,env(safe-area-inset-left,0px));--sb:max(20px,env(safe-area-inset-bottom,0px))}
 body.touch.playing #touch{display:block}
-#jz{position:absolute;left:0;top:14%;bottom:0;width:48%;pointer-events:auto;touch-action:none}
+#jz{position:absolute;left:0;top:22%;bottom:0;width:48%;pointer-events:auto;touch-action:none}
 body.lefty #jz{left:auto;right:0}
 #joy{position:absolute;left:var(--sl);bottom:var(--sb);width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.10);border:2px solid rgba(255,255,255,.28);pointer-events:none;opacity:.55;transition:opacity .15s,background .15s}
 body.lefty #joy{left:auto;right:var(--sr)}
@@ -75,7 +75,7 @@ body.lefty .tb{right:auto;left:calc(var(--sl) + var(--x)*var(--ts,1));transform-
 .tb.b{--x:108px;--y:12px}.tb.c{--x:6px;--y:120px}.tb.d{--x:100px;--y:106px;width:60px;height:60px;font-size:10px}.tb.e{--x:176px;--y:10px;width:58px;height:58px}
 body:not(.noar) .tb.e{display:none}
 html,body{overscroll-behavior:none}
-#tut{position:fixed;left:50%;top:17%;transform:translateX(-50%);z-index:6;background:rgba(14,22,48,.82);border:2px solid #ffd23f;border-radius:18px;padding:10px 20px;font-weight:800;font-size:19px;text-align:center;display:none;max-width:88vw;cursor:pointer}
+#tut{position:fixed;left:50%;bottom:22%;transform:translateX(-50%);z-index:6;background:rgba(14,22,48,.82);border:2px solid #ffd23f;border-radius:18px;padding:8px 18px;font-weight:800;font-size:clamp(14px,2.6vw,19px);text-align:center;display:none;max-width:min(88vw,420px);cursor:pointer}
 #tut small{display:block;font-size:12px;opacity:.75;font-weight:600;margin-top:2px}#tut.ok{border-color:#4fd16a;background:rgba(20,80,40,.85)}
 #rot{position:fixed;inset:0;z-index:20;background:#0a1030;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:22px;text-align:center;padding:24px;gap:14px}#rot b{font-size:64px;display:block}
 @media (orientation:portrait){body.touch.playing #rot{display:flex}}
@@ -92,7 +92,8 @@ body.hc .card{background:#000;border:3px solid #ffeb3b}body.hc .big{outline:3px 
 .wmap{display:flex;flex-direction:column;gap:12px;margin:14px 0}.wnode{display:flex;align-items:center;gap:12px;text-align:left;font:inherit;color:#fff;border:none;border-radius:18px;padding:12px 16px;cursor:pointer;background:linear-gradient(#5b8cff,#2f55c4);box-shadow:0 5px 0 #1f3a8a;width:90%}.wnode.r{align-self:flex-end}.wnode.done{background:linear-gradient(#4fd16a,#2a9a48);box-shadow:0 5px 0 #1b6a30}.wnode.lock{background:#666b85;box-shadow:0 5px 0 #4a4e66;cursor:not-allowed}.wnode .wi{font-size:30px}.wnode b{display:block;font-size:17px}.wnode small{font-size:13px;opacity:.85}
 #cap{position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:6;background:rgba(0,0,0,.72);border:1px solid #fff6;padding:6px 16px;border-radius:12px;font-weight:800;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
 body.cb .arrow{color:#2ad4ff}body.cb #warn{background:radial-gradient(ellipse at center,rgba(0,120,255,0) 45%,rgba(0,150,255,.55) 100%)}
-@media (max-width:900px){#hudT{top:58px}#hudL{max-width:70vw}}
+@media (max-width:560px){#hudT{top:58px}#hudL{max-width:calc(100vw - 250px)}}
+body.touch #tut{bottom:calc(8% + 62px);max-width:min(40vw,380px);font-size:13px;padding:6px 12px}body.touch #toast{max-width:40vw;bottom:8%;font-size:15px;padding:8px 14px}
 </style>
 </head>
 <body>
@@ -162,12 +163,12 @@ class Input{
     this.km=JSON.parse(JSON.stringify(KM0));this.capture=null;
     this.canvas=canvas;this.keys=new Set();this.hit=new Set();this.mdx=0;this.mdy=0;this.dragging=false;this.locked=false;
     this.padBtn=[];this.padPrev=[];this.padHit=new Set();this.ax=[0,0,0,0];this.onLockChange=null;this.noPad=false;
-    this.sens=1;this.tj={x:0,y:0};this.tjm=0;this.th={};this.ar=false;this.invy=false;this.vib=true;this.joym='float';this.wheel=0;this.curPad=null;this.isTouch=('ontouchstart' in window)||(navigator.maxTouchPoints>0);
+    this.sens=1;this.tj={x:0,y:0};this.tjm=0;this.th={};this.ar=false;this.invy=false;this.vib=true;this.joym='float';this.wheel=0;this.mouseAct=false;this.curPad=null;this.isTouch=('ontouchstart' in window)||(navigator.maxTouchPoints>0);
     const block=new Set(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','F3','Tab']);
     addEventListener('keydown',e=>{if(this.capture){e.preventDefault();const f=this.capture;this.capture=null;f(e.code);return;}if(block.has(e.code))e.preventDefault();if(!e.repeat)this.hit.add(e.code);this.keys.add(e.code);});
     addEventListener('keyup',e=>this.keys.delete(e.code));
     addEventListener('blur',()=>this.keys.clear());
-    canvas.addEventListener('mousedown',e=>{this.dragging=true;if(this.locked){if(e.button===0)this.hit.add('M0');else if(e.button===2)this.hit.add('M2');}});
+    canvas.addEventListener('mousedown',e=>{this.dragging=true;if(this.locked&&this.mouseAct){if(e.button===0)this.hit.add('M0');else if(e.button===2)this.hit.add('M2');}});
     addEventListener('wheel',e=>{this.wheel+=Math.sign(e.deltaY);},{passive:true});
     addEventListener('mouseup',()=>{this.dragging=false;});
     addEventListener('mousemove',e=>{if(this.locked||this.dragging){this.mdx+=e.movementX||0;this.mdy+=e.movementY||0;}});
@@ -1302,7 +1303,7 @@ class Game{
     this.setupLights();this.state='menu';this.level=null;this.curLevel=0;
     this.coins=0;this.stars=0;this.lives=5;this.time=0;this.timerOn=false;this.combo=0;this.comboT=0;this.respawnT=0;this.respawned=true;this.winT=0;this.tips={};this.menuT=0;this.perf={a:0,f:0,ms:16};
     this.warnT=0;this.warnBeep=0;this.enemyBeep=0;this.debug=false;this.dbgLines=null;
-    this.fx={magnet:0,jump:0,wing:0,boot:0,shield:false};this.saveData=this.loadSave();this.opt=Object.assign({vm:.22,vs:.7,sens:1,q:'auto',cb:false,cap:true,diff:0,free:false,assist:true,kid:false,slow:false,guide:true,gs:1,ar:this.input.isTouch,acam:this.input.isTouch,invy:false,vib:true,joym:'float',ts:1,lefty:false,hc:false,km:null,ghost:true,refl:'auto'},this.saveData.opt||{});
+    this.fx={magnet:0,jump:0,wing:0,boot:0,shield:false};this.saveData=this.loadSave();this.opt=Object.assign({vm:.22,vs:.7,sens:1,q:'auto',cb:false,cap:true,diff:0,free:false,assist:true,kid:false,slow:false,guide:true,gs:1,ar:this.input.isTouch,acam:this.input.isTouch,invy:false,vib:true,joym:'float',ts:1,lefty:false,hc:false,km:null,ghost:true,refl:'auto',mouseact:false},this.saveData.opt||{});
     if(this.opt.km)for(const k in KM0)if(Array.isArray(this.opt.km[k])&&this.opt.km[k].length)this.input.km[k]=this.opt.km[k].slice();
     {const H={jump:'jump',jump2:'jump',wall:'jump',spring:'jump',stomp:'stomp',brick:'stomp',pound:'pound',hurt:'hurt',bossHit:'hurt',die:'hurt',win:'win'},inp=this.input,au=this.audio;for(const k in H){const f=au[k];if(typeof f!=='function')continue;const kind=H[k];au[k]=function(...a){inp.haptic(kind);return f.apply(au,a);};}}this.maxLives=[8,5,3][this.opt.diff]||5;this.noAuto=this.opt.q!=='auto';
     {const gm=new THREE.MeshBasicMaterial({color:0x8fe3ff,transparent:true,opacity:.4,depthWrite:false}),gg=this.ghost=new THREE.Group(),b=new THREE.Mesh(new THREE.CapsuleGeometry(.3,.6,4,10),gm);b.position.y=.62;gg.add(b);const e1=new THREE.Mesh(new THREE.SphereGeometry(.1,8,6),gm);e1.position.set(0,.95,.28);gg.add(e1);gg.visible=false;gg.renderOrder=5;this.scene.add(gg);}
@@ -1342,7 +1343,7 @@ class Game{
   }
   applyOpt(){
     const o=this.opt;this.maxLives=[8,5,3][o.diff]||5;this.noAuto=o.q!=='auto';
-    this.audio.mv=o.vm;this.audio.sv=o.vs;this.audio.setVols();this.input.sens=o.sens;document.body.classList.toggle('cb',!!o.cb);{const I=this.input;I.ar=!!o.ar;I.invy=!!o.invy;I.vib=o.vib!==false;I.joym=o.joym;document.body.classList.toggle('noar',!o.ar);document.body.classList.toggle('lefty',!!o.lefty);document.body.classList.toggle('hc',!!o.hc);document.documentElement.style.setProperty('--ts',o.ts||1);if(I.joyReset)I.joyReset();}
+    this.audio.mv=o.vm;this.audio.sv=o.vs;this.audio.setVols();this.input.sens=o.sens;document.body.classList.toggle('cb',!!o.cb);{const I=this.input;I.ar=!!o.ar;I.mouseAct=!!o.mouseact;I.invy=!!o.invy;I.vib=o.vib!==false;I.joym=o.joym;document.body.classList.toggle('noar',!o.ar);document.body.classList.toggle('lefty',!!o.lefty);document.body.classList.toggle('hc',!!o.hc);document.documentElement.style.setProperty('--ts',o.ts||1);if(I.joyReset)I.joyReset();}
     const mp=Math.min(window.devicePixelRatio||1,2);this.maxPR=o.q==='baixa'?Math.min(1,mp):mp;
     if(o.q!=='auto'||this.pr>this.maxPR){this.pr=this.maxPR;this.renderer.setPixelRatio(this.pr);this.resize();}
     const sz=o.q==='baixa'?1024:2048;if(this.sun.shadow.mapSize.x!==sz){this.sun.shadow.mapSize.set(sz,sz);if(this.sun.shadow.map){this.sun.shadow.map.dispose();this.sun.shadow.map=null;}}
@@ -1356,7 +1357,7 @@ class Game{
     const sl=(k,l,mn,mx,st)=>'<div class="row"><label>'+l+'</label><input type="range" data-opt="'+k+'" min="'+mn+'" max="'+mx+'" step="'+st+'" value="'+o[k]+'"></div>';
     const sel=(k,l,a)=>'<div class="row"><label>'+l+'</label><select data-opt="'+k+'">'+a.map(x=>'<option value="'+x[0]+'"'+(String(o[k])===String(x[0])?' selected':'')+'>'+x[1]+'</option>').join('')+'</select></div>';
     const ck=(k,l)=>'<div class="row"><label>'+l+'</label><input type="checkbox" data-opt="'+k+'"'+(o[k]?' checked':'')+'></div>';
-    this.show('<h2>OPÇÕES</h2>'+sl('vm','Música',0,.5,.01)+sl('vs','Efeitos',0,1,.01)+sl('sens','Sensibilidade da câmera',.4,2.5,.05)+sel('q','Qualidade gráfica',[['auto','Automática'],['alta','Alta'],['baixa','Baixa (celular fraco)']])+sel('bloom','Efeitos de cinema (bloom, contraste, vinheta)',[['auto','Automático (PC e qualidade Alta)'],['on','Sempre ligado'],['off','Desligado']])+sel('refl','Reflexos na água',[['auto','Automático (PC)'],['on','Sempre ligado'],['off','Desligado']])+sel('diff','Dificuldade',[[0,'Fácil (8 vidas)'],[1,'Normal (5 vidas)'],[2,'Difícil (3 vidas)']])+ck('assist','Ajuda de pulo e de borda (recomendado)')+ck('kid','Modo criança: nunca perde vidas')+ck('slow','Inimigos mais lentos')+ck('guide','Seta guia até a meta')+ck('ar','Correr automático (joystick até o fim · teclado: Shift anda)')+ck('acam','Câmera automática (gira sozinha ao andar de lado)')+ck('invy','Inverter a câmera na vertical')+ck('vib','Vibração (celular e controle)')+sel('joym','Joystick de toque',[['float','Flutuante (aparece onde você toca)'],['fixed','Fixo no canto']])+sel('ts','Tamanho dos botões de toque',[[.85,'Pequeno'],[1,'Normal'],[1.2,'Grande']])+ck('lefty','Modo canhoto (botões à esquerda)')+ck('hc','Alto contraste (HUD e botões)')+ck('ghost','Fantasma da sua melhor corrida')+'<button class="big alt" data-act="keys" style="font-size:16px;padding:8px 24px">⌨ REMAPEAR TECLAS</button>'+sel('gs','Velocidade do jogo',[[1,'Normal'],[.85,'Um pouco mais lenta'],[.7,'Lenta']])+ck('cb','Modo daltônico (avisos azuis)')+ck('cap','Legendas dos avisos sonoros')+ck('free','Liberar todas as fases')+'<button class="big" data-act="optback">VOLTAR</button><div class="small">A dificuldade vale a partir da próxima tentativa. Tecla F recentraliza a câmera.</div>');
+    this.show('<h2>OPÇÕES</h2>'+sl('vm','Música',0,.5,.01)+sl('vs','Efeitos',0,1,.01)+sl('sens','Sensibilidade da câmera',.4,2.5,.05)+sel('q','Qualidade gráfica',[['auto','Automática'],['alta','Alta'],['baixa','Baixa (celular fraco)']])+sel('bloom','Efeitos de cinema (bloom, contraste, vinheta)',[['auto','Automático (PC e qualidade Alta)'],['on','Sempre ligado'],['off','Desligado']])+sel('refl','Reflexos na água',[['auto','Automático (PC)'],['on','Sempre ligado'],['off','Desligado']])+sel('diff','Dificuldade',[[0,'Fácil (8 vidas)'],[1,'Normal (5 vidas)'],[2,'Difícil (3 vidas)']])+ck('assist','Ajuda de pulo e de borda (recomendado)')+ck('kid','Modo criança: nunca perde vidas')+ck('slow','Inimigos mais lentos')+ck('guide','Seta guia até a meta')+ck('ar','Correr automático (joystick até o fim · teclado: Shift anda)')+ck('acam','Câmera automática (gira sozinha ao andar de lado)')+ck('invy','Inverter a câmera na vertical')+ck('vib','Vibração (celular e controle)')+sel('joym','Joystick de toque',[['float','Flutuante (aparece onde você toca)'],['fixed','Fixo no canto']])+sel('ts','Tamanho dos botões de toque',[[.85,'Pequeno'],[1,'Normal'],[1.2,'Grande']])+ck('lefty','Modo canhoto (botões à esquerda)')+ck('hc','Alto contraste (HUD e botões)')+ck('ghost','Fantasma da sua melhor corrida')+ck('mouseact','Mouse: botão esquerdo rola/mergulha, direito faz pisão')+'<button class="big alt" data-act="keys" style="font-size:16px;padding:8px 24px">⌨ REMAPEAR TECLAS</button>'+sel('gs','Velocidade do jogo',[[1,'Normal'],[.85,'Um pouco mais lenta'],[.7,'Lenta']])+ck('cb','Modo daltônico (avisos azuis)')+ck('cap','Legendas dos avisos sonoros')+ck('free','Liberar todas as fases')+'<button class="big" data-act="optback">VOLTAR</button><div class="small">A dificuldade vale a partir da próxima tentativa. Tecla F recentraliza a câmera.</div>');
   }
   /* ---------- save ---------- */
   loadSave(){try{const o=JSON.parse(localStorage.getItem('skyhop_save2')||'null');if(o&&o.lv){o.bank=o.bank||0;o.own=o.own||{s:['azul'],h:['none']};o.skin=o.skin||'azul';o.hat=o.hat||'none';return o;}}catch(_){}return {unlocked:0,lv:{},bank:0,own:{s:['azul'],h:['none']},skin:'azul',hat:'none'};}
@@ -1389,7 +1390,7 @@ class Game{
   }
   toggleMute(){const m=!this.audio.muted;this.audio.setMuted(m);this.$('bMute').textContent=m?'🔇':'🔊';}
   stopConfetti(){this._cfId=(this._cfId||0)+1;const cv=document.getElementById('confetti');if(cv)cv.getContext('2d').clearRect(0,0,cv.width,cv.height);}
-  show(html){this.stopConfetti();this.pvOn=false;this.ov.innerHTML='<div class="card">'+html+'</div>';this.ov.classList.add('on');document.body.classList.remove('playing');}
+  show(html){this.tutHide();this.stopConfetti();this.pvOn=false;this.ov.innerHTML='<div class="card">'+html+'</div>';this.ov.classList.add('on');document.body.classList.remove('playing');}
   hide(){this._cfId=(this._cfId||0)+1;{const cv=document.getElementById('confetti');if(cv)cv.getContext('2d').clearRect(0,0,cv.width,cv.height);}this.ov.classList.remove('on');document.body.classList.add('playing');}
   fmt(t){const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1);}
   showKeys(wait){
@@ -1403,7 +1404,7 @@ class Game{
     const un=Math.min(this.saveData.unlocked,NLEV-1);let lv=un>0?'<button class="big" data-act="new">▶ JOGAR · '+LEVELS[0].name+'</button><button class="big alt" data-act="play">CONTINUAR · '+LEVELS[un].name+'</button><div class="wmap">':'<button class="big" data-act="new">▶ JOGAR</button><div class="wmap">';
     WORLDS.forEach((W,w)=>{const first=w*5,lock=first>this.saveData.unlocked&&!this.opt.free;let done=0,st=0;for(let i=first;i<first+5;i++){const d=this.saveData.lv[i];if(d){done++;st+=(d.rate||1);}}
       lv+='<button class="wnode'+(lock?' lock':'')+(done===5?' done':'')+(w%2?' r':'')+'" data-act="world'+w+'"><span class="wi">'+W.e+'</span><span><b>Mundo '+(w+1)+' · '+W.n+'</b><small>'+(lock?'🔒 Termine o mundo anterior':done+'/5 fases · ⭐ '+st+'/15')+'</small></span></button>';});lv+='</div>';
-    const keys=this.input.isTouch?'<div class="small">Toque e arraste na metade esquerda: o joystick aparece onde você toca (empurre até o fim para correr) · botões à direita · arraste a metade direita para girar a câmera.</div>':'<div class="keys"><b>WASD / Setas</b><span>Mover</span><b>Espaço</b><span>Pular (segure = mais alto · no ar = duplo · na parede = pulo de parede)</span><b>Shift</b><span>Correr (ou andar, se o correr automático estiver ligado)</span><b>X / C / Ctrl</b><span>Pisão (quebra blocos rachados)</span><b>Z</b><span>Rolar no chão · mergulhar no ar</span><b>V</b><span>Agachar (+ pular = salto alto)</span><b>Mouse / Q E</b><span>Câmera (clique para travar o mouse · roda = zoom · botão esquerdo = rolar/mergulhar · direito = pisão)</span><b>F</b><span>Recentralizar câmera</span><b>P · R · M · F3</b><span>Pausa · Reiniciar · Mudo · Depurar</span></div>';
+    const keys=this.input.isTouch?'<div class="small">Toque e arraste na metade esquerda: o joystick aparece onde você toca (empurre até o fim para correr) · botões à direita · arraste a metade direita para girar a câmera.</div>':'<div class="keys"><b>WASD / Setas</b><span>Mover</span><b>Espaço</b><span>Pular (segure = mais alto · no ar = duplo · na parede = pulo de parede)</span><b>Shift</b><span>Correr (ou andar, se o correr automático estiver ligado)</span><b>X / C / Ctrl</b><span>Pisão (quebra blocos rachados)</span><b>Z</b><span>Rolar no chão · mergulhar no ar</span><b>V</b><span>Agachar (+ pular = salto alto)</span><b>Mouse / Q E</b><span>Câmera (clique para travar o mouse · roda = zoom)</span><b>F</b><span>Recentralizar câmera</span><b>P · R · M · F3</b><span>Pausa · Reiniciar · Mudo · Depurar</span></div>';
     this.show('<div class="logo">SKY<span>HOP</span></div><div class="sub">AVENTURA NAS NUVENS</div>'+lv+(()=>{const d=this.saveData.daily,k=dailyKey(),dn=d&&d.last===k;return '<button class="big alt lv" data-act="daily">📅 DESAFIO DIÁRIO · '+(dn?'✅ melhor '+this.fmt(d.best)+' · 🔥'+d.streak:'novo hoje! +50 🪙')+'</button>';})()+'<button class="big alt lv" data-act="shop">🎨 PERSONAGEM · 🪙 '+this.saveData.bank+'</button><button class="big alt lv" data-act="opts">⚙ OPÇÕES</button>'+(this.canInstall()?'<button class="big alt lv" data-act="install">📲 INSTALAR O JOGO</button>':'')+((document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)?'<button class="big alt lv" data-act="fs">⛶ TELA CHEIA</button>':'')+keys);
   }
   initPreview(){
@@ -1656,7 +1657,7 @@ class Game{
     if(this.opt.guide&&tg&&this.state==='playing'&&this.respawnT<=0){
       const v=new V3(tg.x,tg.y,tg.z).project(cam);let x=v.x,y=v.y;const behind=v.z>1;let on=!behind&&Math.abs(x)<.9&&Math.abs(y)<.85;
       if(behind){x=-x;y=-y;}if(!on){const l=Math.max(Math.abs(x),Math.abs(y))||1;x=x/l*.88;y=y/l*.78;}
-      const dist=Math.hypot(tg.x-p.pos.x,tg.z-p.pos.z);gd.style.display='block';gd.style.left=((x*.5+.5)*innerWidth)+'px';gd.style.top=((-y*.5+.5)*innerHeight)+'px';
+      const dist=Math.hypot(tg.x-p.pos.x,tg.z-p.pos.z);gd.style.display='block';gd.style.left=Math.max(60,Math.min(innerWidth-60,(x*.5+.5)*innerWidth))+'px';gd.style.top=Math.max(Math.min(118,innerHeight*.4),Math.min(innerHeight-135,(-y*.5+.5)*innerHeight))+'px';
       gd.innerHTML=(on?'▼':'<span style="display:inline-block;transform:rotate('+Math.atan2(x*innerWidth,y*innerHeight)+'rad)">▲</span>')+'<br>'+tg.e+' '+Math.round(dist)+' m';
     }else gd.style.display='none';
     // chefe
@@ -1752,7 +1753,7 @@ class Game{
 }
 LEVELS[0].tips=[{id:'a',when:p=>p.pos.z<-30,msg:'Dica: Pisão (X) no ar quebra blocos rachados! 🧱'},{id:'b',when:p=>p.pos.z<-44&&p.pos.y<4,msg:'Use a mola para alcançar a ilha de cima! 🌀'},{id:'s',when:p=>p.pos.z>-1&&p.pos.x<-6,msg:'Procure as 3 estrelas escondidas! ⭐'}];
 LEVELS[1].tips=[{id:'w',when:p=>p.pos.z<-9,msg:'Pule contra a parede e pule de novo para subir! 🧗'},{id:'f',when:p=>p.pos.y>11,msg:'Cuidado: espinhos não podem ser pisados! Use o pisão. ⚠️'}];
-LEVELS[0].tips.unshift({id:'h1',when:p=>p.pos.z<-6,msg:'Pegue as moedas 🪙 e siga a seta 🏁 até a meta!'},{id:'h0',when:p=>!!window.__game.saveData.tutDone,msg:'Andar: WASD ou joystick · Pular: Espaço (pule 2x no ar!)'});
+LEVELS[0].tips.unshift({id:'h1',when:p=>p.pos.z<-6,msg:'Pegue as moedas 🪙 e siga a seta 🏁 até a meta!'});
 LEVELS[3].tips=[{id:'r',when:p=>p.pos.z<-1,msg:'5 moedas vermelhas escondidas valem uma estrela! 🔴'},{id:'k',when:p=>p.pos.z<-70,msg:'O Rei de Cinzas dispara em 3 direções. Pise na cabeça! 👑'}];
 LEVELS[1].tips.push({id:'m',when:p=>p.pos.y>14&&p.pos.z<-50,msg:'Mini-chefe! Pise 2 vezes na cabeça dele.'});
 LEVELS[2].tips=[{id:'b',when:p=>p.pos.z<-31,msg:'Pise na cabeça do chefe 3 vezes! 👑'},{id:'d',when:p=>p.pos.z<-3,msg:'Z no ar = mergulho · V + pulo = salto alto'}];
