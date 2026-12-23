@@ -601,13 +601,16 @@ class Level{
     this.B={trunk:new Batch(this.group,A.geo.cyl,m.trunk,300,true),leaf:new Batch(this.group,A.geo.sphere,m.white,900,true),bush:new Batch(this.group,A.geo.sphere,m.bush,300,true),
       stem:new Batch(this.group,A.geo.cyl,m.stem,900,false),head:new Batch(this.group,A.geo.sphere,m.white,900,false)};
     this.projMat=new THREE.MeshBasicMaterial({color:(game.opt&&game.opt.cb)?0x2ad4ff:0xff7a2f});
-    def.build(this);this.finalize();this.makeWeather();
+    def.build(this);this.clearTreeOverlaps();this.finalize();this.makeWeather();
   }
   finalize(){
     const A=this.A,n=Math.max(1,this.coins.length);
     this.coinMesh=new THREE.InstancedMesh(A.geo.coin,[A.mat.coinSide,A.mat.coinFace,A.mat.coinFace],n);this.coinMesh.count=this.coins.length;this.coinMesh.frustumCulled=false;this.group.add(this.coinMesh);
     this.totalCoins=this.coins.length+this.bonus+this.reds.length*2;this.totalStars=this.stars.length+(this.reds.length?1:0);this.placeAll();
   }
+  clearTreeOverlaps(){const O=this.solids.filter(s=>s.kind!=='tree');
+    for(const t of this.solids){if(t.kind!=='tree')continue;
+      for(const o of O){if(t.min.x<o.max.x+.3&&t.max.x>o.min.x-.3&&t.min.z<o.max.z+.3&&t.max.z>o.min.z-.3&&t.min.y<o.max.y-.05&&t.max.y>o.min.y+.05){t.alive=false;break;}}}}
   addSolid(cx,cy,cz,w,h,d,mesh,o){
     const s=Object.assign({min:new V3(cx-w/2,cy-h/2,cz-d/2),max:new V3(cx+w/2,cy+h/2,cz+d/2),half:new V3(w/2,h/2,d/2),alive:true,mesh,kind:'static',camBlock:false,delta:new V3()},o||{});
     this.solids.push(s);return s;
@@ -727,7 +730,7 @@ class Level{
   cloud(x,y,z,s){
     const g=new THREE.Group(),r=rng((x*7+z*3+y)|0),n=4+((r()*3)|0);
     for(let i=0;i<n;i++){const m=new THREE.Mesh(this.A.geo.sphere,this.A.mat.cloud);const k=(1.2+r()*1.4);m.scale.set(k*1.1,k*.75,k);m.position.set((i-n/2)*1.5+r(),r()*.7,(r()-.5)*1.5);g.add(m);}
-    g.position.set(x,y,z);g.scale.setScalar(s);this.group.add(g);this.clouds.push({g,sp:.15+Math.random()*.4});
+    g.position.set(x,y,z);g.scale.setScalar(s);this.group.add(g);this.clouds.push({g,sp:.15+Math.random()*.4,sg:x<0?-1:1});
   }
   farIsland(x,y,z,r){
     const A=this.A,top=new THREE.Mesh(new THREE.CylinderGeometry(r,r*.95,1.2,14),[A.mat.side,A.mat.grass,A.mat.dirt]);top.position.set(x,y,z);this.group.add(top);
@@ -844,7 +847,7 @@ class Level{
       this.foamT+=dt;if(this.foamT>.05){this.foamT=0;const P=this.g.particles;for(const f of this.foam){
         P.emit(f.x-.1,f.y+.1,f.z+(Math.random()-.5)*f.w,-.6,.5,0,1.1,.3,0xffffff,-4,.5);
         P.emit(f.x-.3,f.base+.5,f.z+(Math.random()-.5)*f.w,-.5,1.4,(Math.random()-.5)*.6,1.8,1.2,0xe8f6ff,.3,1);}}}
-    for(const c of this.clouds){c.g.position.x+=c.sp*dt;if(c.g.position.x>130)c.g.position.x=-130;}
+    for(const c of this.clouds){c.g.position.x+=c.sp*dt*c.sg;if(Math.abs(c.g.position.x)>130)c.g.position.x=c.sg*40;}
   }
   popCoin(x,y,z){
     let f=this.floatCoins.find(q=>q.t<=0);
@@ -983,8 +986,8 @@ function genLevel(n,ov){
     const last=i===K,nw=last?(boss?22:14):(kind==='climb'?Math.round(ri(7,9)):kind==='speed'?Math.round(ri(12,14)):Math.round(ri(9,12))),nd=last?(boss?22:14):(kind==='climb'?Math.round(ri(7,9)):kind==='speed'?Math.round(ri(16,20)):Math.round(ri(9,12)));
     const conn=kind==='climb'||kind==='timed'||kind==='speed'?'gap':kind==='crumble'?'crumble':kind==='coins'?pick(['gap','woods']):pick(i===1?['gap','woods']:['gap','gap','movers','woods','movers']);
     const gap=conn==='gap'?gm*(kind==='climb'?ri(3,3.5):kind==='timed'?ri(3,4):kind==='speed'?ri(3.5,5.5):ri(3,4.5+1.5*d)):ri(7,10);
-    const rise=kind==='climb'?2:kind==='speed'?pick([-1,0,0,1]):kind==='timed'?pick([0,0,1]):conn==='gap'?(gap>4?pick([-1,0,1]):pick([-1,0,1,2])):pick([-1,0,1,2,3]);
-    const nx=clamp(x+ri(-6,6),-14,14),ntop=clamp(top+((last&&boss)?0:rise),0,kind==='climb'?40:24),nz=z-(dp/2+gap+nd/2);
+    const rise=kind==='climb'?2:kind==='speed'?pick([-1,0,0,1]):kind==='timed'?pick([0,0,1]):conn==='gap'?(gap>4?pick([-1,0,1]):pick([-1,0,1,2])):pick([0,0,1,1,2]);
+    const nx=clamp(x+ri(-2,2),-4,4),ntop=clamp(top+((last&&boss)?0:rise),0,kind==='climb'?40:24),nz=z-(dp/2+gap+nd/2);
     plan.push({x:nx,z:nz,w:nw,d:nd,top:ntop,conn,gap});x=nx;z=nz;top=ntop;dp=nd;
   }
   const lastP=plan[K],mid=plan[K>>1],pre=plan[K-1],bt=ov?2.2*K+2:BOTT[n];
@@ -1050,7 +1053,7 @@ class Player{
     this.grounded=false;this.standing=null;this.coyote=0;this.buffer=0;this.jumpsUsed=0;this.jumping=false;
     this.phase=0;this.phaseT=0;this.landLock=0;this.poundJumpT=0;this.flipT=0;this.flipSign=1;this.invuln=0;this.hurtT=0;
     this.diving=false;this.rollT=0;this.slideT=0;this.crouch=false;this.wallT=0;this.wallN=new V3();this.divePitch=0;this.crouchK=0;this.idleT=0;this.blinkT=2;this.blinking=0;
-    this.fireT=0;this.recoil=0;this.sq=1;this.sqv=0;this.runPh=0;this.stepAcc=0;this.dustAcc=0;this.t=0;this._carry=new V3();this.spin=0;this.speed=0;this.boostT=0;this.boostDir=null;
+    this.fireT=0;this.recoil=0;this.ride=null;this.rideT=0;this.sq=1;this.sqv=0;this.runPh=0;this.stepAcc=0;this.dustAcc=0;this.t=0;this._carry=new V3();this.spin=0;this.speed=0;this.boostT=0;this.boostDir=null;
     this.build();
   }
   build(){
@@ -1117,7 +1120,8 @@ class Player{
     if(this.flipT>0)this.flipT-=h;if(this.rollT>0)this.rollT-=h;if(this.slideT>0)this.slideT-=h;if(this.wallT>0)this.wallT-=h;
     const control=canControl&&this.hurtT<=0;
     const prevG=this.grounded;
-    const carry=this._carry.set(0,0,0);if(this.standing&&this.standing.alive&&this.standing.kind==='mover')carry.copy(this.standing.delta);
+    const carry=this._carry.set(0,0,0);if(this.standing&&this.standing.alive&&this.standing.kind==='mover'){carry.copy(this.standing.delta);this.ride=this.standing;this.rideT=.8;}
+    else if(this.rideT>0&&this.ride&&this.ride.alive){this.rideT-=h;if(this.grounded||this.wallT>0)this.rideT=0;else{carry.x=this.ride.delta.x;carry.z=this.ride.delta.z;}}
     lvl.pushFromMovers(this);
     const fx=Math.sin(this.yaw),fz=Math.cos(this.yaw);
     this.crouch=control&&this.grounded&&ctl.crouch&&this.phase===0&&this.rollT<=0&&this.slideT<=0;
@@ -1171,7 +1175,6 @@ class Player{
       if(this.wallT>0&&!this.grounded&&this.vel.y<-3.2&&!this.diving){this.vel.y=-3.2;if(Math.random()<.5)G.particles.emit(this.pos.x-this.wallN.x*.3,this.pos.y+.8,this.pos.z-this.wallN.z*.3,this.wallN.x,.6,this.wallN.z,.4,.26,0xffe066,0,2);}}
     const vyB=this.vel.y;
     this.collide(h,carry,lvl);
-    if(as&&!this.grounded&&this.vel.y<=0&&this.phase===0&&!this.diving)this.edgeRescue(lvl);
     if(this.grounded&&!prevG){
       const imp=-vyB;this.jumping=false;this.flipT=0;
       if(this.phase===2){this.phase=0;this.landLock=.28;this.poundJumpT=.4;this.sq=.55;G.poundImpact(this.pos);}
@@ -1334,7 +1337,7 @@ class Game{
     this.setupLights();this.initWeapons();this.state='menu';this.level=null;this.curLevel=0;
     this.coins=0;this.stars=0;this.lives=5;this.time=0;this.timerOn=false;this.combo=0;this.comboT=0;this.respawnT=0;this.respawned=true;this.winT=0;this.tips={};this.menuT=0;this.perf={a:0,f:0,ms:16};
     this.warnT=0;this.warnBeep=0;this.enemyBeep=0;this.debug=false;this.dbgLines=null;
-    this.wpn=null;this.wCd=0;this.shots=[];this.shotPool={};this.fx={magnet:0,jump:0,wing:0,boot:0,shield:false};this.saveData=this.loadSave();this.opt=Object.assign({vm:.22,vs:.7,sens:1,q:'auto',cb:false,cap:true,diff:0,free:false,assist:true,kid:false,slow:false,guide:true,gs:1,ar:this.input.isTouch,acam:this.input.isTouch,invy:false,vib:true,joym:'float',ts:1,lefty:false,hc:false,km:null,ghost:true,refl:'auto',mouseact:false},this.saveData.opt||{});
+    this.wpn=null;this.wCd=0;this.shots=[];this.shotPool={};this.fx={magnet:0,jump:0,wing:0,boot:0,shield:false};this.saveData=this.loadSave();this.opt=Object.assign({vm:.22,vs:.7,sens:1,q:'auto',cb:false,cap:true,diff:0,free:false,assist:true,kid:false,slow:false,guide:true,gs:1,ar:this.input.isTouch,acam:true,invy:false,vib:true,joym:'float',ts:1,lefty:false,hc:false,km:null,ghost:true,refl:'auto',mouseact:false,aim:false},this.saveData.opt||{});
     if(this.opt.km)for(const k in KM0)if(Array.isArray(this.opt.km[k])&&this.opt.km[k].length)this.input.km[k]=this.opt.km[k].slice();
     {const H={jump:'jump',jump2:'jump',wall:'jump',spring:'jump',stomp:'stomp',brick:'stomp',pound:'pound',hurt:'hurt',bossHit:'hurt',die:'hurt',win:'win',pew:'jump',blast:'pound'},inp=this.input,au=this.audio;for(const k in H){const f=au[k];if(typeof f!=='function')continue;const kind=H[k];au[k]=function(...a){inp.haptic(kind);return f.apply(au,a);};}}this.maxLives=[8,5,3][this.opt.diff]||5;this.noAuto=this.opt.q!=='auto';
     {const gm=new THREE.MeshBasicMaterial({color:0x8fe3ff,transparent:true,opacity:.4,depthWrite:false}),gg=this.ghost=new THREE.Group(),b=new THREE.Mesh(new THREE.CapsuleGeometry(.3,.6,4,10),gm);b.position.y=.62;gg.add(b);const e1=new THREE.Mesh(new THREE.SphereGeometry(.1,8,6),gm);e1.position.set(0,.95,.28);gg.add(e1);gg.visible=false;gg.renderOrder=5;this.scene.add(gg);}
@@ -1388,7 +1391,7 @@ class Game{
     const sl=(k,l,mn,mx,st)=>'<div class="row"><label>'+l+'</label><input type="range" data-opt="'+k+'" min="'+mn+'" max="'+mx+'" step="'+st+'" value="'+o[k]+'"></div>';
     const sel=(k,l,a)=>'<div class="row"><label>'+l+'</label><select data-opt="'+k+'">'+a.map(x=>'<option value="'+x[0]+'"'+(String(o[k])===String(x[0])?' selected':'')+'>'+x[1]+'</option>').join('')+'</select></div>';
     const ck=(k,l)=>'<div class="row"><label>'+l+'</label><input type="checkbox" data-opt="'+k+'"'+(o[k]?' checked':'')+'></div>';
-    this.show('<h2>OPÇÕES</h2>'+sl('vm','Música',0,.5,.01)+sl('vs','Efeitos',0,1,.01)+sl('sens','Sensibilidade da câmera',.4,2.5,.05)+sel('q','Qualidade gráfica',[['auto','Automática'],['alta','Alta'],['baixa','Baixa (celular fraco)']])+sel('bloom','Efeitos de cinema (bloom, contraste, vinheta)',[['auto','Automático (PC e qualidade Alta)'],['on','Sempre ligado'],['off','Desligado']])+sel('refl','Reflexos na água',[['auto','Automático (PC)'],['on','Sempre ligado'],['off','Desligado']])+sel('diff','Dificuldade',[[0,'Fácil (8 vidas)'],[1,'Normal (5 vidas)'],[2,'Difícil (3 vidas)']])+ck('assist','Ajuda de pulo e de borda (recomendado)')+ck('kid','Modo criança: nunca perde vidas')+ck('slow','Inimigos mais lentos')+ck('guide','Seta guia até a meta')+ck('ar','Correr automático (joystick até o fim · teclado: Shift anda)')+ck('acam','Câmera automática (gira sozinha ao andar de lado)')+ck('invy','Inverter a câmera na vertical')+ck('vib','Vibração (celular e controle)')+sel('joym','Joystick de toque',[['float','Flutuante (aparece onde você toca)'],['fixed','Fixo no canto']])+sel('ts','Tamanho dos botões de toque',[[.85,'Pequeno'],[1,'Normal'],[1.2,'Grande']])+ck('lefty','Modo canhoto (botões à esquerda)')+ck('hc','Alto contraste (HUD e botões)')+ck('ghost','Fantasma da sua melhor corrida')+ck('mouseact','Mouse: botão esquerdo rola/mergulha, direito faz pisão')+'<button class="big alt" data-act="keys" style="font-size:16px;padding:8px 24px">⌨ REMAPEAR TECLAS</button>'+sel('gs','Velocidade do jogo',[[1,'Normal'],[.85,'Um pouco mais lenta'],[.7,'Lenta']])+ck('cb','Modo daltônico (avisos azuis)')+ck('cap','Legendas dos avisos sonoros')+ck('free','Liberar todas as fases')+'<button class="big" data-act="optback">VOLTAR</button><div class="small">A dificuldade vale a partir da próxima tentativa. Tecla F recentraliza a câmera.</div>');
+    this.show('<h2>OPÇÕES</h2>'+sl('vm','Música',0,.5,.01)+sl('vs','Efeitos',0,1,.01)+sl('sens','Sensibilidade da câmera',.4,2.5,.05)+sel('q','Qualidade gráfica',[['auto','Automática'],['alta','Alta'],['baixa','Baixa (celular fraco)']])+sel('bloom','Efeitos de cinema (bloom, contraste, vinheta)',[['auto','Automático (PC e qualidade Alta)'],['on','Sempre ligado'],['off','Desligado']])+sel('refl','Reflexos na água',[['auto','Automático (PC)'],['on','Sempre ligado'],['off','Desligado']])+sel('diff','Dificuldade',[[0,'Fácil (8 vidas)'],[1,'Normal (5 vidas)'],[2,'Difícil (3 vidas)']])+ck('assist','Ajuda de pulo e de borda (recomendado)')+ck('kid','Modo criança: nunca perde vidas')+ck('slow','Inimigos mais lentos')+ck('guide','Seta guia até a meta')+ck('ar','Correr automático (joystick até o fim · teclado: Shift anda)')+ck('acam','Câmera automática (gira sozinha ao andar de lado)')+ck('invy','Inverter a câmera na vertical')+ck('vib','Vibração (celular e controle)')+sel('joym','Joystick de toque',[['float','Flutuante (aparece onde você toca)'],['fixed','Fixo no canto']])+sel('ts','Tamanho dos botões de toque',[[.85,'Pequeno'],[1,'Normal'],[1.2,'Grande']])+ck('lefty','Modo canhoto (botões à esquerda)')+ck('hc','Alto contraste (HUD e botões)')+ck('ghost','Fantasma da sua melhor corrida')+ck('aim','Mira automática nas armas (desligada: o tiro vai para onde a câmera aponta)')+ck('mouseact','Mouse: botão esquerdo rola/mergulha, direito faz pisão')+'<button class="big alt" data-act="keys" style="font-size:16px;padding:8px 24px">⌨ REMAPEAR TECLAS</button>'+sel('gs','Velocidade do jogo',[[1,'Normal'],[.85,'Um pouco mais lenta'],[.7,'Lenta']])+ck('cb','Modo daltônico (avisos azuis)')+ck('cap','Legendas dos avisos sonoros')+ck('free','Liberar todas as fases')+'<button class="big" data-act="optback">VOLTAR</button><div class="small">A dificuldade vale a partir da próxima tentativa. Tecla F recentraliza a câmera.</div>');
   }
   /* ---------- save ---------- */
   loadSave(){try{const o=JSON.parse(localStorage.getItem('skyhop_save2')||'null');if(o&&o.lv){o.bank=o.bank||0;o.own=o.own||{s:['azul'],h:['none']};o.skin=o.skin||'azul';o.hat=o.hat||'none';return o;}}catch(_){}return {unlocked:0,lv:{},bank:0,own:{s:['azul'],h:['none']},skin:'azul',hat:'none'};}
@@ -1600,14 +1603,14 @@ class Game{
     this.toast(d.em+' '+d.n+(same?' · munição cheia!':'! '+d.d+' · '+(this.input.isTouch?'botão 🔫':'tecla B')+' atira'),3600);this.setWpnHud();}
   setWpnHud(){const e=this.$('wpn'),w=this.wpn;document.body.classList.toggle('armed',!!w);this.input.armed=!!w;if(!e)return;
     if(!w){e.style.display='none';return;}const d=W[w.t];e.style.display='flex';e.innerHTML=d.em+' <b>'+w.ammo+'</b><small>/'+w.max+'</small>';e.style.color=w.ammo<=3?'#ff9a9a':'';}
-  aimTarget(){const p=this.player,w=this.wpn;if(!w)return null;let best=null,bs=1e9;const fx=Math.sin(p.yaw),fz=Math.cos(p.yaw);
+  aimTarget(){const p=this.player,w=this.wpn;if(!w||!this.opt.aim)return null;let best=null,bs=1e9;const fx=Math.sin(p.yaw),fz=Math.cos(p.yaw);
     for(const e of this.level.enemies){if(!e.alive||e.dying>0)continue;if(w.t==='gelo'&&e.frozenT>0)continue;
       const dx=e.pos.x-p.pos.x,dz=e.pos.z-p.pos.z,d=Math.hypot(dx,dz);if(d>24||d<.2)continue;if(Math.abs(e.pos.y+e.h*.5-(p.pos.y+.7))>9)continue;
       const ca=d<.6?1:(dx*fx+dz*fz)/d;if(ca<(d<5?-.1:.76))continue;const sc=d*(2-ca);if(sc<bs){bs=sc;best=e;}}
     return best;}
   aimDir(){const p=this.player,t=this.aimTarget(),ox=p.pos.x,oy=p.pos.y+.72,oz=p.pos.z;
     if(t){const tx=t.pos.x,ty=t.pos.y+t.h*.5,tz=t.pos.z,dx=tx-ox,dy=ty-oy,dz=tz-oz,l=Math.hypot(dx,dy,dz)||1;return{x:dx/l,y:dy/l,z:dz/l,t,tx,ty,tz};}
-    return{x:Math.sin(p.yaw),y:0,z:Math.cos(p.yaw),t:null};}
+    {const c=this._cd||(this._cd=new V3());this.camera.getWorldDirection(c);const l=Math.hypot(c.x,c.z)||1;return{x:c.x/l,y:0,z:c.z/l,t:null};}}
   updateAim(){const r=this.reticle;if(!r)return;if(!this.wpn||this.state!=='playing'||this.respawnT>0){r.visible=false;return;}
     const t=this.aimTarget();if(!t){r.visible=false;return;}r.visible=true;r.position.set(t.pos.x,t.pos.y+t.h*.5,t.pos.z);r.quaternion.copy(this.camera.quaternion);
     const k=(t.h*.55+.35)*(1+Math.sin(this.player.t*9)*.06);r.scale.set(k,k,1);r.material.color.setHex(t.frozenT>0?0x7fe8ff:0xff4060);}
@@ -1639,9 +1642,12 @@ class Game{
   shotsStep(h){
     const lvl=this.level;if(!lvl)return;
     for(const s of this.shots){if(!s.alive)continue;const m=s.mesh.position;s.life-=h;if(s.t==='bomba')s.v.y-=22*h;
+      if(s.t!=='bomba'){let bt=null,bd=1e9;const sp=Math.hypot(s.v.x,s.v.y,s.v.z)||1,ux=s.v.x/sp,uy=s.v.y/sp,uz=s.v.z/sp;
+        for(const e of lvl.enemies){if(!e.alive||e.dying>0)continue;if(s.t==='gelo'&&e.frozenT>0)continue;const dx=e.pos.x-m.x,dy=e.pos.y+e.h*.5-m.y,dz=e.pos.z-m.z,d=Math.hypot(dx,dy,dz);if(d>28||d<.5)continue;const c=(dx*ux+dy*uy+dz*uz)/d;if(c<.9)continue;const sc=d*(2-c);if(sc<bd){bd=sc;bt=[dx/d,dy/d,dz/d];}}
+        if(bt){const k=Math.min(1,6*h);let vx=ux+(bt[0]-ux)*k,vy=uy+(bt[1]-uy)*k,vz=uz+(bt[2]-uz)*k;const l=Math.hypot(vx,vy,vz)||1;s.v.set(vx/l*sp,vy/l*sp,vz/l*sp);}}
       const nx=m.x+s.v.x*h,ny=m.y+s.v.y*h,nz=m.z+s.v.z*h;let done=false;
-      for(const e of lvl.enemies){if(!e.alive||e.dying>0)continue;const r=e.half+.3;
-        if(Math.abs(nx-e.pos.x)<r&&Math.abs(nz-e.pos.z)<r&&ny>e.pos.y-.1&&ny<e.pos.y+e.h+.1){if(s.t==='bomba')this.explode(nx,ny,nz);else this.shotHit(e,s.t,nx,ny,nz);done=true;break;}}
+      for(const e of lvl.enemies){if(!e.alive||e.dying>0)continue;const r=e.half+.55;
+        if(Math.abs(nx-e.pos.x)<r&&Math.abs(nz-e.pos.z)<r&&ny>e.pos.y-.7&&ny<e.pos.y+e.h+.9){if(s.t==='bomba')this.explode(nx,ny,nz);else this.shotHit(e,s.t,nx,ny,nz);done=true;break;}}
       if(!done){for(const q of lvl.proj){if(!q.alive)continue;const o=q.mesh.position;if((o.x-nx)**2+(o.y-ny)**2+(o.z-nz)**2<.6){q.alive=false;q.mesh.visible=false;this.particles.burst(o.x,o.y,o.z,8,3,0xff9a3a,.26,.35);this.audio.ping();if(s.t==='bomba')this.explode(nx,ny,nz);done=true;break;}}}
       if(!done){const so=this.solidAt(nx,ny,nz);
         if(so){if(s.t==='bomba'){if(m.y>=so.max.y-.05&&s.v.y<0&&s.b<1&&Math.abs(s.v.y)>2.5){s.b++;m.y=so.max.y+.06;s.v.y=-s.v.y*.55;s.v.x*=.7;s.v.z*=.7;this.audio.ping();}else{this.explode(m.x,m.y,m.z);done=true;}}
@@ -1652,7 +1658,7 @@ class Game{
       if(Math.random()<.7)this.particles.emit(m.x,m.y,m.z,0,0,0,.28,.2,s.t==='bomba'?0xff9a3a:W[s.t].col,0,2);}}
   explode(x,y,z){this.audio.blast();this.rig.shake=Math.max(this.rig.shake,.35);
     this.particles.burst(x,y,z,34,8,0xff9a3a,.5,.7,3,-8);this.particles.burst(x,y,z,16,5,0xffe066,.4,.5);this.particles.ring(x,y,z,22,9,0xffb347,.5);
-    for(const e of this.level.enemies){if(!e.alive||e.dying>0)continue;if((e.pos.x-x)**2+(e.pos.y+e.h*.5-y)**2+(e.pos.z-z)**2<3.8*3.8)this.shotHit(e,'bomba',e.pos.x,e.pos.y+e.h*.5,e.pos.z);}
+    for(const e of this.level.enemies){if(!e.alive||e.dying>0)continue;if((e.pos.x-x)**2+(e.pos.y+e.h*.5-y)**2+(e.pos.z-z)**2<4.2*4.2)this.shotHit(e,'bomba',e.pos.x,e.pos.y+e.h*.5,e.pos.z);}
     for(const q of this.level.proj){if(q.alive&&q.mesh.position.distanceTo(new V3(x,y,z))<4){q.alive=false;q.mesh.visible=false;}}}
   shotHit(e,t,x,y,z){
     if(!e.alive||e.dying>0)return;const d=W[t];
@@ -1666,7 +1672,7 @@ class Game{
     if(shatter){this.particles.burst(e.pos.x,e.pos.y+.5,e.pos.z,22,5,0xaee6ff,.4,.7);this.cap('❄️ Estilhaçou! +3 🪙 no cofre');}else this.cap('🎯 +1 🪙 no cofre · +2 munição');}
   fireBolt(mx,my,mz,a){
     const lvl=this.level,list=[];let first=a.t;
-    if(!first){let bd=14;for(const e of lvl.enemies){if(!e.alive||e.dying>0)continue;const dx=e.pos.x-mx,dz=e.pos.z-mz,d=dx*a.x+dz*a.z;if(d<0||d>bd)continue;if(Math.abs(dx*a.z-dz*a.x)<e.half+.5&&Math.abs(e.pos.y+e.h*.5-my)<3){bd=d;first=e;}}}
+    if(!first){let bd=14;for(const e of lvl.enemies){if(!e.alive||e.dying>0)continue;const dx=e.pos.x-mx,dz=e.pos.z-mz,d=dx*a.x+dz*a.z;if(d<0||d>bd)continue;if(Math.abs(dx*a.z-dz*a.x)<e.half+.9&&Math.abs(e.pos.y+e.h*.5-my)<4){bd=d;first=e;}}}
     const pts=[[mx,my,mz]];
     if(first){list.push(first);let last=first;for(let k=0;k<3;k++){let nb=null,nd=6.5;for(const e of lvl.enemies){if(!e.alive||e.dying>0||list.includes(e))continue;const d=Math.hypot(e.pos.x-last.pos.x,e.pos.y-last.pos.y,e.pos.z-last.pos.z);if(d<nd){nd=d;nb=e;}}if(!nb)break;list.push(nb);last=nb;}
       for(const e of list)pts.push([e.pos.x,e.pos.y+e.h*.5,e.pos.z]);}

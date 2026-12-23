@@ -59,3 +59,10 @@ Para gerar o `index.html` offline: `npm i three@0.152.2`, copie `node_modules/th
   - ⚡ **Raio em Cadeia**: pula entre até 4 inimigos.
 - Cada inimigo derrotado dá +1 🪙 no cofre da loja e +2 de munição. Bolhas e granadas também destroem as bolas de fogo dos inimigos. Contra os chefes, 3 tiros de bolha tiram 1 ponto de vida; a granada tira 1 ponto por explosão.
 - Tecla de atirar pode ser remapeada em Opções → Remapear teclas.
+
+## Novidades (lote 16)
+- Mira automática é opcional (desligada por padrão); sem ela o tiro vai para onde a câmera aponta, com tolerância maior de acerto e alcance maior.
+- Câmera mais baixa/reta e automática também no PC.
+- Árvores que atravessavam tijolos/plataformas não bloqueiam mais (bug do tijolo).
+- Ao pular de plataforma móvel o impulso dela é mantido (sem deslizar para o lado).
+- Nuvens de fundo ficam fora da área de jogo.
