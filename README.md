@@ -127,3 +127,6 @@ Para gerar o `index.html` offline: `npm i three@0.152.2`, copie `node_modules/th
 - Inimigos e chefes piscam antes de atirar/atacar; chefes entram em "fase furiosa" com metade da vida (mais projéteis).
 - Arma repetida sobe de nível (até 3): tiro mais rápido e mais munição.
 - Música acelera perto de chefe ou com 1 vida; botão "Desafiar um amigo" ao vencer fase.
+
+## Câmera que segue o boneco (lote 29)
+- Opção "Câmera" (Opções): Automática suave, Segue o boneco (A/D ou joystick giram a câmera, sem mouse) ou Manual.
