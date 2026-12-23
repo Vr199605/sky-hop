@@ -695,7 +695,7 @@ class Level{
     const h=A.halo(0x66e0ff,2.4);m.add(h);h.scale.set(4.6,4.6,1);this.group.add(m);this.stars.push({mesh:m,x,y,z,alive:true});
   }
   item(type,x,y,z){
-    const A=this.A,cfg={magnet:[0xff4d6d,'🧲'],shield:[0x4dd2ff,'🛡️'],jump:[0x7dff6a,'🚀'],clock:[0xffd23f,'⏱️'],wing:[0xb48cff,'⛑️'],boot:[0xff9a3a,'👟'],w_bolha:[0x7fe8ff,'🫧'],w_gelo:[0xaee6ff,'❄️'],w_bomba:[0xff9a3a,'💣'],w_raio:[0xfff06a,'⚡'],w_leque:[0xff8aff,'🔱'],w_chama:[0xff7a2f,'🔥'],star:[0xffe066,'🌟']}[type],g=new THREE.Group(),isW=type.startsWith('w_');
+    const A=this.A,cfg={magnet:[0xff4d6d,'🧲'],shield:[0x4dd2ff,'🛡️'],jump:[0x7dff6a,'🐸'],clock:[0xffd23f,'⏱️'],wing:[0xb48cff,'🍃'],boot:[0xff9a3a,'👟'],w_bolha:[0x7fe8ff,'🫧'],w_gelo:[0xaee6ff,'❄️'],w_bomba:[0xff9a3a,'💣'],w_raio:[0xfff06a,'⚡'],w_leque:[0xff8aff,'🔱'],w_chama:[0xff7a2f,'🔥'],star:[0xffe066,'🌟'],mushroom:[0xff4040,'🍄'],oneup:[0x4cff6a,'💚'],ally:[0xffd23f,'🐥']}[type],g=new THREE.Group(),isW=type.startsWith('w_');
     const orb=new THREE.Mesh(A.geo.sphere,new THREE.MeshStandardMaterial({color:cfg[0],emissive:cfg[0],emissiveIntensity:.5,roughness:.25,transparent:true,opacity:.85}));orb.scale.setScalar(.55);if(isW){orb.geometry=new THREE.BoxGeometry(1.3,1.3,1.3);orb.rotation.x=.5;}g.add(orb);
     const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:A.itemTex(cfg[1]),transparent:true,depthWrite:false}));sp.scale.set(.8,.8,1);g.add(sp);g.add(A.halo(cfg[0],2.2));
     g.position.set(x,y,z);this.group.add(g);this.items.push({type,g,x,y,z,alive:true,spin:isW?orb:null});
@@ -1028,6 +1028,9 @@ function genLevel(n,ov){
           for(let k=0;k<cnt;k++){const ty=pick(types),ax=pick(['x','z']),ex=p.x+ri(-p.w/2+2,p.w/2-2),ez=p.z+ri(-p.d/2+2,p.d/2-2),rg=Math.min(3,(ax==='x'?p.w:p.d)/2-1.5);
             L.enemy(ty,ex,ez,p.top,ax,(ty==='shooter'||ty==='liner'||ty==='pulser')?1:(ty==='flyer'?3.5:rg),2+d);}
         }
+        if(i>0&&i%3===1&&i<K)L.item('mushroom',p.x-2.2,p.top+1.3,p.z+2.4);
+        if(i===K-1&&n%2===0)L.item('oneup',p.x+2.6,p.top+1.3,p.z-1.5);
+        if(i%5===3&&i<K)L.item('ally',p.x+.5,p.top+1.3,p.z+3);
         if(i>0&&i%4===2)L.item('star',p.x+2,p.top+1.3,p.z+2.4);
         if(i%5===2&&i+2<K&&plan[i+2]){const p2=plan[i+2],A=L.pipe(p.x+p.w*.25,p.top,p.z-p.d*.2),B=L.pipe(p2.x-p2.w*.25,p2.top,p2.z+p2.d*.2);A.to=B;}
         const si=sIdx.indexOf(i);if(si>=0){const side=si%2?-1:1,sx=p.x+side*(p.w/2+3.2);L.wood(sx,p.top,p.z,3,3);L.star(sx,p.top+1.4,p.z);}
@@ -1254,7 +1257,7 @@ class Player{
     this.idleT=idle?this.idleT+dt:0;this.crouchK=damp(this.crouchK,this.crouch?1:0,14,dt);
     let sy=this.sq*(1-.38*this.crouchK)*(idle?1+Math.sin(this.t*2.2)*.012:1);const sxz=1/Math.sqrt(sy);
     this.root.position.copy(this.pos);{const cr=this.grounded&&this.standing&&this.standing.cr;if(cr&&cr.st===1){this.root.position.x+=cr.ox;this.root.position.z+=cr.oz;}}this.root.rotation.y=this.yaw;
-    this.bubble.visible=this.g.fx.shield||this.g.fx.inv>0;if(this.bubble.visible){this.bubble.position.set(this.pos.x,this.pos.y+.6,this.pos.z);this.bubble.scale.setScalar(1+Math.sin(this.t*6)*.04);}this.model.scale.set(sxz,sy,sxz);
+    this.bubble.visible=this.g.fx.shield||this.g.fx.inv>0;if(this.bubble.visible){this.bubble.position.set(this.pos.x,this.pos.y+.6,this.pos.z);this.bubble.scale.setScalar(1+Math.sin(this.t*6)*.04);}{const bg=this.g.fx.big?1.35:1;this.model.scale.set(sxz*bg,sy*bg,sxz*bg);};
     this.model.rotation.x=this.grounded?clamp(spd*.018,0,.22):0;
     if(this.grounded){
       this.runPh+=spd*dt*1.25;const s=Math.sin(this.runPh),c=Math.cos(this.runPh);
@@ -1514,7 +1517,7 @@ class Game{
   applySkin(){const sd=this.saveData,k=sd.skin+'|'+sd.hat;if(this._sk===k)return;this._sk=k;this.player.setSkin(SKINS.find(x=>x.id===sd.skin)||SKINS[0],sd.hat);}
   resetAll(){
     this.applySkin();
-    this.level.reset();this.clearShots();this.wpn=null;this.wCd=0;this.setWpnHud();this.fx.magnet=0;this.fx.jump=0;this.fx.wing=0;this.fx.boot=0;this.fx.inv=0;this.fx.shield=false;this.hits=0;this.coins=0;this.stars=0;this.redGot=0;this.lives=this.maxLives;this.time=0;this.timerOn=false;this.combo=0;this.respawnT=0;this.winT=0;this.tips={};this.warnT=0;this.rec=[];this.recNext=0;this.tutS=null;this.tutHold=0;
+    this.level.reset();this.clearShots();this.wpn=null;this.wCd=0;this.setWpnHud();this.fx.magnet=0;this.fx.jump=0;this.fx.wing=0;this.fx.boot=0;this.fx.inv=0;this.fx.big=false;this.fx.ally=0;this.fx.shield=false;this.hits=0;this.coins=0;this.stars=0;this.redGot=0;this.lives=this.maxLives;this.time=0;this.timerOn=false;this.combo=0;this.respawnT=0;this.winT=0;this.tips={};this.warnT=0;this.rec=[];this.recNext=0;this.tutS=null;this.tutHold=0;
     this.checkpoint.copy(this.level.spawn);this.player.respawn(this.checkpoint);this.player.invuln=0;this.player.yaw=Math.PI;
     this.loadGhost();this.rig.yaw=0;this.rig.pitch=.4;this.rig.snap(this.player.pos);this.setHud();this.$('time').textContent='0:00.0';this.setHud();this.$('fade').style.opacity=0;this.$('bossBar').style.display='none';
   }
@@ -1577,7 +1580,7 @@ class Game{
     requestAnimationFrame(tick);
   }
   /* ---------- eventos ---------- */
-  collect(){this.coins++;this.combo=Math.min(this.combo+1,8);this.comboT=1;this.audio.coin(this.combo);const e=this.$('coins');e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop');e.textContent=this.coins;}
+  collect(){this.coins++;if(this.coins%50===0&&!this.opt.kid&&this.lives<this.maxLives){this.lives++;this.setHud();this.toast('50 moedas! 💚 vida extra',2000);}this.combo=Math.min(this.combo+1,8);this.comboT=1;this.audio.coin(this.combo);const e=this.$('coins');e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop');e.textContent=this.coins;}
   hitBlock(b){
     if(b.type==='q'){if(b.used){this.audio.block();return;}b.used=true;b.bump=1;b.mat.map=this.assets.tex.qUsed;b.mat.needsUpdate=true;this.coins++;this.setHud();this.audio.coin(0);this.level.popCoin(b.x,b.y+.8,b.z);this.particles.burst(b.x,b.y+.8,b.z,8,3,0xffd23f,.25,.5);}
     else this.breakBrick(b);
@@ -1595,13 +1598,16 @@ class Game{
   }
   enemyFx(e){this.audio.stomp();const c=e.type==='boss'?0x5a6cff:0xe8467c;this.particles.burst(e.pos.x,e.pos.y+.4*e.sc,e.pos.z,e.type==='boss'?30:16,e.type==='boss'?7:4.5,c,.35,.6);this.particles.burst(e.pos.x,e.pos.y+.4*e.sc,e.pos.z,8,3,0xffffff,.3,.5);if(e.type==='boss'){this.rig.shake=.6;this.cap('👑 Chefe atingido!');}}
   hurtPlayer(dx,dz){
-    const p=this.player;if(p.invuln>0||this.fx.inv>0)return;if(this.fx.shield){this.fx.shield=false;p.invuln=1.2;this.audio.block();this.particles.burst(p.pos.x,p.pos.y+.6,p.pos.z,18,5,0x4dd2ff,.35,.6);this.cap('🛡️ Escudo quebrou!');return;}const l=Math.hypot(dx,dz)||1;p.hurt({x:dx/l,z:dz/l});this.hits++;if(!this.opt.kid)this.lives--;this.audio.hurt();this.setHud();this.rig.shake=.4;if(!this.opt.kid&&this.lives<=0)this.gameOver();
+    const p=this.player;if(p.invuln>0||this.fx.inv>0)return;if(this.fx.big){this.fx.big=false;p.invuln=1.4;this.audio.block();this.particles.burst(p.pos.x,p.pos.y+.6,p.pos.z,18,5,0xff4040,.35,.6);this.cap('🍄 Você encolheu!');return;}if(this.fx.shield){this.fx.shield=false;p.invuln=1.2;this.audio.block();this.particles.burst(p.pos.x,p.pos.y+.6,p.pos.z,18,5,0x4dd2ff,.35,.6);this.cap('🛡️ Escudo quebrou!');return;}const l=Math.hypot(dx,dz)||1;p.hurt({x:dx/l,z:dz/l});this.hits++;if(!this.opt.kid)this.lives--;this.audio.hurt();this.setHud();this.rig.shake=.4;if(!this.opt.kid&&this.lives<=0)this.gameOver();
   }
   applyItem(type){
     if(type.startsWith('w_')){this.giveWeapon(type.slice(2));return;}
     const f=this.fx,p=this.player.pos;this.audio.power();this.particles.burst(p.x,p.y+.6,p.z,16,4,type==='magnet'?0xff4d6d:type==='shield'?0x4dd2ff:type==='clock'?0xffd23f:type==='wing'?0xb48cff:type==='boot'?0xff9a3a:0x7dff6a,.32,.6);
+    if(type==='mushroom'){f.big=true;this.toast('Super Cogumelo! 🍄 você cresceu e aguenta 1 golpe',2600);return;}
+    if(type==='oneup'){if(this.lives<this.maxLives)this.lives++;this.setHud();this.audio.win&&this.audio.coin(8);this.toast('1-UP! 💚 vida extra',2200);return;}
+    if(type==='ally'){f.ally=25;this.allyCd=.5;this.toast('Aliado! 🐥 ajuda você a atacar por 25 s',2600);return;}
     if(type==='star'){f.inv=9;this.toast('Estrela! 🌟 invencível por 9 s — derrube tudo!',2600);return;}
-    if(type==='clock'){this.time=Math.max(0,this.time-5);this.toast('+5 segundos! ⏱️',1600);}else if(type==='magnet'){f.magnet=15;this.toast('Ímã de moedas! 🧲 15 s',2200);}else if(type==='wing'){f.wing=8;this.toast('Capacete de voo! ⛑️ segure PULAR no ar · 8 s',2800);}else if(type==='boot'){f.boot=12;this.toast('Bota veloz! 👟 12 s',2200);}else if(type==='jump'){f.jump=15;this.toast('Super pulo! 🚀 15 s',2200);}else{f.shield=true;this.toast('Escudo! 🛡️ protege de 1 golpe',2200);}
+    if(type==='clock'){this.time=Math.max(0,this.time-5);this.toast('+5 segundos! ⏱️',1600);}else if(type==='magnet'){f.magnet=15;this.toast('Ímã de moedas! 🧲 15 s',2200);}else if(type==='wing'){f.wing=8;this.toast('Traje Tanooki! 🍃 segure PULAR no ar para planar · 8 s',2800);}else if(type==='boot'){f.boot=12;this.toast('Bota veloz! 👟 12 s',2200);}else if(type==='jump'){f.jump=15;this.toast('Roupa de Sapo! 🐸 super pulo · 15 s',2200);}else{f.shield=true;this.toast('Escudo! 🛡️ protege de 1 golpe',2200);}
   }
   /* ---------- ARMAS ---------- */
   initWeapons(){
@@ -1628,7 +1634,13 @@ class Game{
   updateAim(){const r=this.reticle;if(!r)return;if(!this.wpn||this.state!=='playing'||this.respawnT>0){r.visible=false;return;}
     const t=this.aimTarget();if(!t){r.visible=false;return;}r.visible=true;r.position.set(t.pos.x,t.pos.y+t.h*.5,t.pos.z);r.quaternion.copy(this.camera.quaternion);
     const k=(t.h*.55+.35)*(1+Math.sin(this.player.t*9)*.06);r.scale.set(k,k,1);r.material.color.setHex(t.frozenT>0?0x7fe8ff:0xff4060);}
-  weaponUpdate(dt){
+  allyUpdate(dt){const f=this.fx;if(!this.allyM){const g=new THREE.Group(),b=new THREE.Mesh(this.assets.geo.sphere,new THREE.MeshStandardMaterial({color:0xffd23f,emissive:0xffa000,emissiveIntensity:.4,roughness:.4}));b.scale.setScalar(.38);g.add(b);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:this.assets.itemTex('🐥'),transparent:true,depthWrite:false}));sp.scale.set(1.1,1.1,1);sp.position.y=.1;g.add(sp);g.visible=false;this.scene.add(g);this.allyM=g;}
+    const m=this.allyM;if(!(f.ally>0)||this.state!=='playing'){m.visible=false;return;}f.ally-=dt;m.visible=true;const p=this.player.pos,t=performance.now()/1000;
+    m.position.x=damp(m.position.x,p.x+Math.cos(t*1.7)*1.3,5,dt);m.position.z=damp(m.position.z,p.z+Math.sin(t*1.7)*1.3,5,dt);m.position.y=damp(m.position.y,p.y+2+Math.sin(t*4)*.2,5,dt);
+    this.allyCd=(this.allyCd||0)-dt;if(this.allyCd<=0&&this.level){let b=null,bd=49;for(const e of this.level.enemies){if(!e.alive||e.dying>0)continue;const d=(e.pos.x-p.x)**2+(e.pos.z-p.z)**2;if(d<bd&&Math.abs(e.pos.y-p.y)<5){bd=d;b=e;}}
+      if(b){this.allyCd=1.1;this.particles.burst(b.pos.x,b.pos.y+b.h*.5,b.pos.z,6,3,0xffd23f,.25,.3);this.audio.pew('bolha');this.shotHit(b,'bolha',b.pos.x,b.pos.y+b.h*.5,b.pos.z);}else this.allyCd=.3;}
+    if(f.ally<=0)this.toast('O aliado foi embora 🐥',1500);}
+  weaponUpdate(dt){this.allyUpdate(dt);
     for(const b of this.bolts){if(b.t>0){b.t-=dt;b.ln.material.opacity=Math.max(0,b.t/.2);if(b.t<=0)b.ln.visible=false;}}
     this.wCd-=dt;const w=this.wpn;if(!w||this.state!=='playing'||this.winT>0||this.respawnT>0||this.player.hurtT>0)return;
     if(this.input.fireHeld&&this.wCd<=0)this.fireWeapon();}

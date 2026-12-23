@@ -73,3 +73,6 @@ Para gerar o `index.html` offline: `npm i three@0.152.2`, copie `node_modules/th
 - Inimigos mais agressivos (perseguem de mais longe, atiram mais rápido); fases feitas à mão com o dobro de inimigos; fases geradas mais difíceis.
 - Chefes: mais vida, mais rápidos, sempre usam salto, rajadas e tiros em leque; bolhas precisam de mais acertos.
 - Estilo Mario/Sonic: 🟢 canos de dobra (fique 0,5 s em cima), 🌟 estrela de invencibilidade (9 s), além de blocos ?, tijolos, molas, pads de velocidade e anéis/moedas.
+
+## Novidades (lote 18)
+- 🍄 Super Cogumelo (cresce, aguenta 1 golpe), 💚 1-Up, 🐥 Aliado que ajuda a atacar (25 s), 🐸 Roupa de Sapo (super pulo), 🍃 Traje Tanooki (planar), 🌟 Estrela; a cada 50 moedas ganha-se uma vida.
