@@ -109,7 +109,7 @@ body.touch #toast{top:25%;bottom:auto;max-width:88vw;font-size:15px}body.touch #
 <div id="speedfx"></div><div id="toast"></div><div id="cap"></div><div id="fade"></div><div id="dbg"></div>
 <div id="touch"><div id="jz"></div><div id="joy"><div id="knob"></div></div>
 <button class="tb a" data-t="jump">PULAR</button><button class="tb b" data-t="pound">PISÃO</button><button class="tb c" data-t="special">DIVE<br>ROLL</button><button class="tb d" data-t="crouch">AGACHAR</button><button class="tb e" data-t="run">CORRER</button><button class="tb f" data-t="fire">🔫</button></div>
-<div id="tut"></div><div id="rot"><b>📱↔️</b>Gire o celular para jogar na horizontal</div><div id="overlay"></div>
+<style>#ttl{position:fixed;left:0;right:0;top:34%;text-align:center;z-index:7;pointer-events:none;font:900 clamp(26px,6vw,54px) system-ui,sans-serif;color:#fff;text-shadow:0 3px 0 #2f55c4,0 0 24px rgba(0,0,0,.5);opacity:0}#ttl small{display:block;font-size:.4em;letter-spacing:.3em;color:#ffd23f}#ttl.go{animation:ttl 2.4s ease both}@keyframes ttl{0%{opacity:0;transform:translateY(14px) scale(.96)}18%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}</style><div id="tut"></div><div id="rot"><b>📱↔️</b>Gire o celular para jogar na horizontal</div><div id="overlay"></div>
 
 <script>console.warn( 'Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation' );
 /**
@@ -468,7 +468,7 @@ class AudioEngine{
   }
   sched(){
     const c=this.ctx;if(!c||c.state!=='running')return;
-    const sd=60/MUSIC[this.mi].bpm/2;
+    const sd=60/MUSIC[this.mi].bpm/2/(this.tm||1);
     if(this.nextT<c.currentTime-0.3)this.nextT=c.currentTime+0.05;
     while(this.nextT<c.currentTime+0.2){this.playStep(this.step_,this.nextT,sd);this.nextT+=sd;this.step_=(this.step_+1)%32;}
   }
@@ -709,6 +709,7 @@ class Enemy{
       this.pos.y=this.top;
     }else if(this.type==='boss'&&pl){
       const dx=pl.pos.x-this.pos.x,dz=pl.pos.z-this.pos.z,d=Math.hypot(dx,dz)||1;
+      if(!this.ph2&&this.hp>0&&this.hp<=this.hpMax/2&&this.hpMax>=3){this.ph2=true;this.spinCd=Math.min(this.spinCd,.8);this.g.cap('🔥 O chefe ficou furioso! Novo padrão de ataque!');this.g.rig.shake=.7;this.g.particles.burst(this.pos.x,this.top+1.5,this.pos.z,30,7,0xff5030,.45,.9,3,-3);this.g.audio.warn();}
       if(this.stunT>0)this.stunT-=h;
       else{
         this.chargeCd-=h;
@@ -720,7 +721,7 @@ class Enemy{
           if(this.chargeCd<=0){this.chargeCd=2.2-(this.hpMax-this.hp)*.3;this.charging=1;this.cdx=dx/d;this.cdz=dz/d;}}
         if(this.slamT<=0&&this.charging<=0){this.slamCd-=h;if(this.slamCd<=0){this.slamCd=4-(this.hpMax-this.hp)*.6;this.slamT=1.1;this.lvl.warnAt(this.pos.x,this.top,this.pos.z,1.1);this.g.audio.warn();this.g.cap('⚠ O chefe vai pular! Pule quando a onda chegar!');}}
         if(this.jr&&this.slamT<=0&&this.charging<=0){this.jrCd=(this.jrCd===undefined?3:this.jrCd)-h;if(this.jrCd<=0){this.jrCd=4-(this.hpMax-this.hp)*.3;for(const o of [-.3,0,.3]){const an=Math.atan2(dx,dz)+o;this.g.spawnShell(this.pos.x+Math.sin(an)*1.6,this.top,this.pos.z+Math.cos(an)*1.6,Math.sin(an),Math.cos(an),true,7.5);}this.g.audio.shoot();this.g.cap('🐢 Pequeno Rei lançou cascos! Pule em cima deles!');}}
-        if(this.slamT<=0){this.spinCd-=h;if(this.spinCd<=0){this.spinCd=2.8-(this.hpMax-this.hp)*.3;const o=this.t;for(let q=0;q<8;q++){const an=o+q*.7854;this.lvl.fire(this.pos.x,this.pos.y+1.2,this.pos.z,this.pos.x+Math.sin(an)*10,this.pos.y+1.2,this.pos.z+Math.cos(an)*10,5.5);}this.g.audio.shoot();}}
+        if(this.slamT<=0){this.spinCd-=h;if(this.spinCd<=0){this.spinCd=2.8-(this.hpMax-this.hp)*.3;const o=this.t;for(let q=0,NQ=this.ph2?12:8;q<NQ;q++){const an=o+q*(6.2832/NQ);this.lvl.fire(this.pos.x,this.pos.y+1.2,this.pos.z,this.pos.x+Math.sin(an)*10,this.pos.y+1.2,this.pos.z+Math.cos(an)*10,5.5);}this.g.audio.shoot();}}
         {this.fireT-=h;if(this.fireT<=0){this.fireT=1.5;const b=Math.atan2(dx,dz);for(const a of [-.7,-.35,0,.35,.7]){const an=b+a;this.lvl.fire(this.pos.x,this.pos.y+1.4,this.pos.z,this.pos.x+Math.sin(an)*10,this.pos.y+1,this.pos.z+Math.cos(an)*10,7);}this.g.audio.shoot();}}
       }
       const A=this.lvl.arena;if(A){this.pos.x=clamp(this.pos.x,A.x0,A.x1);this.pos.z=clamp(this.pos.z,A.z0,A.z1);}
@@ -728,6 +729,9 @@ class Enemy{
       this.group.visible=!(this.stunT>0&&Math.floor(this.t*18)%2===0);
     }
     if(this.variant==='pulser'&&this.spikes){this.pos.x=this.cx;this.pos.z=this.cz;this.pos.y=this.top;hop=0;this.yaw=this.t*.7;const ph=this.t%3.4,ext=ph<2.1,warn=ph>=3&&!ext;this.spk=damp(this.spk===undefined?1:this.spk,ext?1:(warn?.45:.02),14,h);for(const c of this.spikes)c.scale.setScalar(Math.max(.05,1.5*this.spk));this.canStomp=!ext;}
+    {let tl=false;if(this.alive&&this.dying<=0&&pl&&this.frozenT<=0&&this.stunT<=0){if(this.type==='shooter'&&this.variant!=='liner')tl=this.fireT<.4&&this.fireT>0;else if(this.type==='flyer')tl=this.fireT<.45&&this.fireT>0;else if(this.type==='boss')tl=(this.chargeCd<.5&&this.charging<=0&&this.slamT<=0)||(this.spinCd<.45&&this.spinCd>0)||(this.fireT<.35&&this.fireT>0);}
+      if(tl&&this.flash<=0&&this.mainMat){const k=.5+.5*Math.sin(this.t*40);this.mainMat.emissive.setHex(this.type==='boss'?0xff2020:0xffa000);this.mainMat.emissiveIntensity=.3+.55*k;this.telOn=true;}else if(this.telOn&&this.flash<=0&&this.mainMat){this.telOn=false;this.mainMat.emissive.setHex(0);this.mainMat.emissiveIntensity=0;}
+      if(tl&&!this.telP){this.telP=true;if(pl&&Math.hypot(pl.pos.x-this.pos.x,pl.pos.z-this.pos.z)<14)this.g.audio.ping();}else if(!tl)this.telP=false;}
     if(this.frozenT>0)this.canStomp=true;
     if(this.wingsB)for(const [g2,sg] of this.wingsB)g2.rotation.z=sg*Math.sin(this.t*6)*.35;
     this.group.position.set(this.pos.x,this.pos.y+hop*this.sc,this.pos.z);
@@ -1338,7 +1342,7 @@ class Player{
     if(this.rollT>0){tx=fx*11;tz=fz*11;a=25;}
     else if(this.diving)skip=true;
     else if(this.slideT>0)a=9;
-    else if(hasIn){const top=(ctl.run?10.5:6.6+3.9*(ctl.rk||0))*mag*(G.fx.boot>0?1.3:1)*(G.abil()==='shadow'?1.2:G.abil()==='zefir'?1.12:G.abil()==='rocky'?.92:1);tx=mx*top;tz=mz*top;a=this.grounded?58:27;if(this.grounded&&(this.vel.x*tx+this.vel.z*tz)<0)a*=1.6;}
+    else if(hasIn){const top=(ctl.run?10.5:6.6+3.9*(ctl.rk||0))*mag*(G.fx.boot>0?1.3:1)*(G.abil()==='shadow'?1.2:G.abil()==='zefir'?1.12:G.abil()==='rocky'?.92:1);tx=mx*top;tz=mz*top;a=(this.grounded?58:27)*({rocky:.78,zefir:1.25,shadow:1.1,cosmo:.92}[G.abil()]||1);if(this.grounded&&(this.vel.x*tx+this.vel.z*tz)<0)a*=1.6;}
     else a=this.phase!==0?40:(this.grounded?(this.crouch?90:68):4);
     if(this.boostT>0){this.boostT-=h;if(this.phase===0&&!this.diving&&this.rollT<=0&&this.boostDir){tx=this.boostDir.x*21;tz=this.boostDir.z*21;a=this.grounded?70:30;skip=false;this.yaw=dampAng(this.yaw,Math.atan2(this.boostDir.x,this.boostDir.z),10,h);}}
     if(!skip){const dvx=tx-this.vel.x,dvz=tz-this.vel.z,dl=Math.hypot(dvx,dvz);if(dl>1e-5){const st=Math.min(dl,a*h);this.vel.x+=dvx/dl*st;this.vel.z+=dvz/dl*st;}}
@@ -1369,7 +1373,7 @@ class Player{
     // gravidade
     if(this.phase===1){this.vel.y=0;this.phaseT-=h;if(this.phaseT<=0){this.phase=2;this.vel.y=-38;}}
     else if(this.phase===2)this.vel.y=-38;
-    else{let g=34*(lvl.def.grav||1);if(this.vel.y<0)g*=1.3;else if(this.jumping&&!ctl.jumpHeld)g*=3.2;this.vel.y=Math.max(-45,this.vel.y-g*h);
+    else{let g=34*(lvl.def.grav||1)*({rocky:1.1,luna:.9,cosmo:.95}[G.abil()]||1);if(this.vel.y<0)g*=1.3;else if(this.jumping&&!ctl.jumpHeld)g*=3.2;this.vel.y=Math.max(-45,this.vel.y-g*h);
       {const ch=G.abil();if(this.grounded)G.flyT=ch==='tails'?3:ch==='knuckles'?4:ch==='cosmo'?4.5:ch==='metal'?2.4:0;
         if((ch==='tails'||ch==='metal')&&control&&ctl.jumpHeld&&!this.grounded&&this.jumpsUsed>=1&&this.vel.y<2.5&&!this.diving&&G.flyT>0){this.vel.y+=((ch==='metal'?3.4:4.4)-this.vel.y)*Math.min(1,6*h);G.flyT-=h;if(Math.random()<.4)G.particles.emit(this.pos.x,this.pos.y+.3,this.pos.z,0,-1,0,.3,.22,0xffb347,0,2);}
         if((ch==='knuckles'||ch==='cosmo')&&control&&ctl.jumpHeld&&!this.grounded&&this.jumpsUsed>=1&&this.vel.y<(ch==='cosmo'?-1.1:-1.8)&&!this.diving&&G.flyT>0){this.vel.y=ch==='cosmo'?-1.1:-1.8;G.flyT-=h*.6;}}
@@ -1445,6 +1449,7 @@ class Player{
     this.root.position.copy(this.pos);{const cr=this.grounded&&this.standing&&this.standing.cr;if(cr&&cr.st===1){this.root.position.x+=cr.ox;this.root.position.z+=cr.oz;}}this.root.rotation.y=this.yaw;
     this.bubble.visible=this.g.fx.shield||this.g.fx.inv>0||this.g.fx.metal>0||this.g.fx.ghost>0;if(this.bubble.visible){this.bubble.position.set(this.pos.x,this.pos.y+.6,this.pos.z);this.bubble.scale.setScalar(1+Math.sin(this.t*6)*.04);}{const bg=this.g.fx.big?1.35:1;this.model.scale.set(sxz*bg,sy*bg,sxz*bg);};
     this.model.rotation.x=this.grounded?clamp(spd*.018,0,.22):0;
+    {const dy=((this.yaw-(this._py===undefined?this.yaw:this._py)+Math.PI*3)%(Math.PI*2))-Math.PI;this._py=this.yaw;this.lz=damp(this.lz||0,this.grounded?clamp(-dy/Math.max(dt,1e-3)*.04*Math.min(1,spd/7),-.38,.38):0,12,dt);this.model.rotation.z=this.lz;}
     if(this.grounded){
       this.runPh+=spd*dt*1.25;const s=Math.sin(this.runPh),c=Math.cos(this.runPh);
       this.legL.position.z=.03+s*.2*k;this.legR.position.z=.03-s*.2*k;this.legL.position.y=.13-.6+Math.max(0,c)*.09*k;this.legR.position.y=.13-.6+Math.max(0,-c)*.09*k;
@@ -1507,7 +1512,8 @@ class CameraRig{
     if(this.recT>0){this.recT-=dt;this.yaw=dampAng(this.yaw,player.yaw+Math.PI,9,dt);}
     this.yaw+=ca.yaw;this.pitch=clamp(this.pitch+ca.pitch,.08,1.3);
     const sp=Math.hypot(player.vel.x,player.vel.z);
-    this.focus.x=damp(this.focus.x,player.pos.x+player.vel.x*.06,12,dt);this.focus.z=damp(this.focus.z,player.pos.z+player.vel.z*.06,12,dt);
+    let bx=0,bz=0;{const B=lvl.enemies&&lvl.enemies.find(e=>e.type==='boss'&&e.alive&&e.dying<=0);if(B){const ex=B.pos.x-player.pos.x,ez=B.pos.z-player.pos.z,ed=Math.hypot(ex,ez);if(ed<18){const k=.28*(1-ed/18);bx=ex*k;bz=ez*k;}}}
+    this.focus.x=damp(this.focus.x,player.pos.x+player.vel.x*.06+bx,12,dt);this.focus.z=damp(this.focus.z,player.pos.z+player.vel.z*.06+bz,12,dt);
     this.focus.y=damp(this.focus.y,player.pos.y+1,player.grounded?7:3.5,dt);
     const cp=Math.cos(this.pitch);this.dir.set(Math.sin(this.yaw)*cp,Math.sin(this.pitch),Math.cos(this.yaw)*cp);
     const want=this.dist+Math.min(sp,10)*.12,hit=lvl.rayCam(this.focus,this.dir,want+.5);
@@ -1623,6 +1629,7 @@ class Game{
     if(a==='mychar'){this.showMy();return;}
     if(a==='myback'){this.state==='paused'?this.showPause():this.showMenu();return;}
     if(a==='mysave'){const d=this.myDraft;d.name=(d.name||'').trim()||'Herói';this.saveData.custom=Object.assign({},d);this.opt.char='custom';this.saveData.opt=this.opt;this.writeSave();this.applyOpt();this.applySkin();this.toast('⭐ '+d.name+' pronto para jogar!',2800);this.state==='paused'?this.showPause():this.showMenu();return;}
+    if(a==='share'){const i=this.curLevel,d=this.saveData.lv[i],t='Fiz a fase '+(i+1)+' do SKY HOP em '+(d?this.fmt(d.time):this.fmt(this.time))+' '+'⭐'.repeat((d&&d.rate)||1)+'! Consegue me bater? '+location.href.split('#')[0];if(navigator.share)navigator.share({text:t}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>this.toast('📋 Copiado! Cole para desafiar um amigo.',2800),()=>this.toast(t,6000));else this.toast(t,6000);return;}
     if(a==='bug'){this.showBug();return;}
     if(a==='bugcopy'){this.copyBug();return;}
     if(a==='pausemenu'){this.showPause();return;}
@@ -1698,6 +1705,7 @@ class Game{
       names+='<div>'+LEVELS[i].name+(d?' — '+this.fmt(d.time):'')+'</div>';}
     this.show(h+'</div><div class="small" style="font-size:14px;line-height:1.6">'+names+'</div><button class="big alt" data-act="menu">◀ MAPA</button>');
   }
+  titleCard(i){let t=document.getElementById('ttl');if(!t){t=document.createElement('div');t.id='ttl';document.body.appendChild(t);}const L=LEVELS[i];t.innerHTML='<small>FASE '+(i+1)+'</small>'+(L?L.name.replace(/^\d+\s*·\s*/,''):'');t.className='';void t.offsetWidth;t.className='go';}
   showDiff(){this.show('<h2>ESCOLHA A DIFICULDADE</h2><div class="small">Dá para mudar depois em Opções.</div><button class="big" data-act="setdiff0">🙂 FÁCIL<br><small>inimigos lentos · 8 vidas · 40% dos bichos</small></button><button class="big alt" data-act="setdiff1">😎 NORMAL<br><small>5 vidas · 50% dos bichos</small></button><button class="big alt" data-act="setdiff2">😈 DIFÍCIL<br><small>inimigos rápidos · 3 vidas · 60% dos bichos</small></button>');}
   ctlText(){const T=this.input.isTouch;return T?'<b>Celular:</b> joystick à esquerda move · PULAR (toque de novo no ar = pulo duplo) · PISÃO no ar · DIVE/ROLL · agachar · botão de arma atira. Arraste a tela livre para girar a câmera.':'<b>Teclado:</b> WASD/setas mover · Espaço pular (2x = duplo) · X ou C pisão · Z mergulho · V agachar · Shift correr · B ou K atirar · Q/E câmera · P pausa · R reiniciar.<br><b>Controle:</b> analógico move · A pula · X/B pisão · gatilho atira.';}
   bugText(){const l=this.level,L=LEVELS[this.curLevel];const p=this.player&&this.player.pos;return ['SKY HOP bug report','Fase: '+(this.curLevel+1)+' '+(L?L.name:''),'Personagem: '+this.opt.char+(this.opt.char==='custom'&&this.saveData.custom?' ('+this.saveData.custom.name+', habilidade '+this.saveData.custom.ab+')':'')+' · dificuldade '+this.opt.diff+' · controles '+this.opt.ctl+(this.input.isTouch?' (toque)':''),'Posição: '+(p?[p.x,p.y,p.z].map(v=>v.toFixed(1)).join(', '):'-'),'Vidas '+this.lives+' · moedas '+this.coins+' · anéis '+Math.floor(this.rings||0)+' · mortes/kills '+(this.kills||0)+'/'+(this.killNeed||0),'FPS ~'+(this.perf&&this.perf.ms?Math.round(1000/this.perf.ms):'?')+' · pixelRatio '+(this.pr||0).toFixed(2)+(this.lowMode?' · modo desempenho':''),'Tela: '+innerWidth+'x'+innerHeight+' dpr '+(window.devicePixelRatio||1),'Navegador: '+navigator.userAgent,'Erros: '+(window.__errs.length?'\n  '+window.__errs.join('\n  '):'nenhum')].join('\n');}
@@ -1731,7 +1739,7 @@ class Game{
   }
   start(i){
     this.daily=(i===NLEV);
-    this.audio.init();this.audio.setVols();this.audio.startMusic();this.checkAudio();if(i!==this.curLevel)this.loadLevel(i);else this.resetAll();
+    this.audio.init();this.audio.setVols();this.audio.startMusic();this.checkAudio();if(i!==this.curLevel)this.loadLevel(i);else this.resetAll();this.titleCard(i);
     this.audio.setMusic(LEVELS[i].theme.music);
     this.daily=(i===NLEV);this.loadGhost();
     this.input.lock();this.state='playing';this.hide();this.clock.getDelta();this.toast((!this.daily&&i%5===0?'Mundo '+(i/5+1)+': '+WORLDS[i/5].n+' · ':'')+LEVELS[i].name+(LEVELS[i].timeLimit?' · ⏱ '+Math.round(this.timeLimitNow())+' s':''),3400);this.setHud();
@@ -1763,7 +1771,7 @@ class Game{
     const last=i>=NLEV-1;
     const stars='<div class="rate">'+[1,2,3].map(k=>'<span class="rs'+(k<=rate?' on':'')+'" style="animation-delay:'+(.2+k*.3).toFixed(1)+'s">★</span>').join('')+'</div>';
     const lim=this.timeLimitNow();
-    this.show('<h2>'+(last?'VOCÊ ZEROU! 🏆':'FASE COMPLETA!')+'</h2>'+stars+'<div class="stats" style="margin:4px 0">'+(chNow?'✅':'❌')+' Desafio: <b>'+CH_NAMES[chOf(i)]+'</b>'+(chNew?' · <b>+25 🪙 bônus!</b>':chNow?'':' <small>(tente de novo)</small>')+'</div>'+(isRec?'<div class="recbadge">🏆 '+(first?'PRIMEIRO TEMPO!':'NOVO RECORDE!')+'</div>':'')+(((i+1)%5===0)?'<div class="stats">🎉 Mundo concluído: '+WORLDS[(i/5)|0].e+' '+WORLDS[(i/5)|0].n+'!</div>':'')+'<div class="stats">Moedas: <b>'+this.coins+'/'+this.level.totalCoins+'</b> <small>(+'+this.coins+' 🪙 para a loja)</small><br>Estrelas escondidas: <b>'+this.stars+'/'+this.level.totalStars+'</b><br>Tempo: <b>'+this.fmt(this.time)+'</b> · Melhor: <b>'+this.fmt(rec.time)+'</b>'+(rec.times.length>1?'<br><small>🏅 Seus melhores: '+rec.times.slice(0,3).map((t,k)=>(k+1)+'º '+this.fmt(t)).join(' · ')+'</small>':'')+(rate<3?'<br><small>Dica: pegue 90% das moedas e todas as estrelas para 3 ★</small>':'')+'</div>'+(last?'':'<button class="big" data-act="next">PRÓXIMA FASE ▶</button>')+'<button class="big alt" data-act="restart">REPETIR</button><button class="big alt" data-act="menu">MENU</button>');
+    this.show('<h2>'+(last?'VOCÊ ZEROU! 🏆':'FASE COMPLETA!')+'</h2>'+stars+'<div class="stats" style="margin:4px 0">'+(chNow?'✅':'❌')+' Desafio: <b>'+CH_NAMES[chOf(i)]+'</b>'+(chNew?' · <b>+25 🪙 bônus!</b>':chNow?'':' <small>(tente de novo)</small>')+'</div>'+(isRec?'<div class="recbadge">🏆 '+(first?'PRIMEIRO TEMPO!':'NOVO RECORDE!')+'</div>':'')+(((i+1)%5===0)?'<div class="stats">🎉 Mundo concluído: '+WORLDS[(i/5)|0].e+' '+WORLDS[(i/5)|0].n+'!</div>':'')+'<div class="stats">Moedas: <b>'+this.coins+'/'+this.level.totalCoins+'</b> <small>(+'+this.coins+' 🪙 para a loja)</small><br>Estrelas escondidas: <b>'+this.stars+'/'+this.level.totalStars+'</b><br>Tempo: <b>'+this.fmt(this.time)+'</b> · Melhor: <b>'+this.fmt(rec.time)+'</b>'+(rec.times.length>1?'<br><small>🏅 Seus melhores: '+rec.times.slice(0,3).map((t,k)=>(k+1)+'º '+this.fmt(t)).join(' · ')+'</small>':'')+(rate<3?'<br><small>Dica: pegue 90% das moedas e todas as estrelas para 3 ★</small>':'')+'</div>'+(last?'':'<button class="big alt" data-act="share">📤 DESAFIAR UM AMIGO</button><button class="big" data-act="next">PRÓXIMA FASE ▶</button>')+'<button class="big alt" data-act="restart">REPETIR</button><button class="big alt" data-act="menu">MENU</button>');
     this.confetti(rate);
   }
   finishDaily(){
@@ -1835,10 +1843,10 @@ class Game{
     for(let i=0;i<4;i++){const t=new THREE.Mesh(new THREE.PlaneGeometry(.12,.3),rt.material);t.position.set(Math.sin(i*1.5708)*1.12,Math.cos(i*1.5708)*1.12,0);t.rotation.z=-i*1.5708;t.renderOrder=12;rt.add(t);}
   }
   clearShots(){if(this.shells)for(const s of this.shells){s.alive=false;s.mesh.visible=false;}for(const s of this.shots){s.alive=false;s.mesh.visible=false;}if(this.bolts)for(const b of this.bolts){b.t=0;b.ln.visible=false;}if(this.reticle)this.reticle.visible=false;}
-  giveWeapon(t){const d=W[t],same=this.wpn&&this.wpn.t===t;this.wpn={t,ammo:d.ammo,max:d.ammo};this.audio.power();const p=this.player.pos;this.particles.burst(p.x,p.y+.7,p.z,18,4,d.col,.32,.6);
-    this.toast(d.em+' '+d.n+(same?' · munição cheia!':'! '+d.d+' · '+(this.input.isTouch?'botão 🔫':'tecla B')+' atira'),3600);this.setWpnHud();}
+  giveWeapon(t){const d=W[t],same=this.wpn&&this.wpn.t===t,lv=same?Math.min(3,(this.wpn.lv||0)+1):0;this.wpn={t,ammo:d.ammo+lv*2,max:d.ammo+lv*2,lv};this.audio.power();const p=this.player.pos;this.particles.burst(p.x,p.y+.7,p.z,18,4,d.col,.32,.6);
+    this.toast(d.em+' '+d.n+(same?(lv>0?' · NÍVEL '+(lv+1)+'! tiro mais rápido':' · munição cheia!'):'! '+d.d+' · '+(this.input.isTouch?'botão 🔫':'tecla B')+' atira'),3600);this.setWpnHud();}
   setWpnHud(){const e=this.$('wpn'),w=this.wpn;document.body.classList.toggle('armed',!!w);this.input.armed=!!w;if(!e)return;
-    if(!w){e.style.display='none';return;}const d=W[w.t];e.style.display='flex';e.innerHTML=d.em+' <b>'+w.ammo+'</b><small>/'+w.max+'</small>';e.style.color=w.ammo<=3?'#ff9a9a':'';}
+    if(!w){e.style.display='none';return;}const d=W[w.t];e.style.display='flex';e.innerHTML=d.em+(w.lv?'<small>'+'★'.repeat(w.lv)+'</small>':'')+' <b>'+w.ammo+'</b><small>/'+w.max+'</small>';e.style.color=w.ammo<=3?'#ff9a9a':'';}
   aimTarget(){const p=this.player,w=this.wpn;if(!w||!this.opt.aim)return null;let best=null,bs=1e9;const fx=Math.sin(p.yaw),fz=Math.cos(p.yaw);
     for(const e of this.level.enemies){if(!e.alive||e.dying>0)continue;if(w.t==='gelo'&&e.frozenT>0)continue;
       const dx=e.pos.x-p.pos.x,dz=e.pos.z-p.pos.z,d=Math.hypot(dx,dz);if(d>8||d<.2)continue;if(Math.abs(e.pos.y+e.h*.5-(p.pos.y+.7))>4)continue;
@@ -1912,6 +1920,7 @@ class Game{
     if(lvl.gas&&lvl.gas.some(z=>Math.abs(p.x-z.x)<z.w/2+7&&Math.abs(p.z-z.z)<z.d/2+7)&&this.tipOnce('t_gas','☁️ Gás tóxico: o fôlego acaba em 10 s. Pegue as bolhas 🫧!'))return;
     if(near(lvl.pipes,6)&&this.tipOnce('t_pipe','🔮 Portal: fique em cima e agache para viajar.'))return;}
   gateUpdate(dt){const lvl=this.level;if(!lvl||this.state!=='playing')return;const g=lvl.goal;this.safetyNet(dt);this.mechTips();this.nameTag();
+    {const B=lvl.enemies.some(e=>e.type==='boss'&&e.alive&&e.dying<=0&&Math.hypot(e.pos.x-this.player.pos.x,e.pos.z-this.player.pos.z)<26),tg=B?1.14:(this.lives===1&&!this.opt.kid?1.08:1);this.audio.tm=(this.audio.tm||1)+(tg-(this.audio.tm||1))*Math.min(1,dt*.8);}
     const others=lvl.enemies.filter(e=>e.type!=='boss'),dead=others.filter(e=>!e.alive||e.dying>0).length;let need=Math.ceil(others.length*([.4,.5,.6][this.opt.diff]||.5));if(lvl._rel)need=Math.min(need,dead);
     this.stallHint(dt,dead,need);this.kills=dead;this.killNeed=need;const k=this.$('kills');if(k&&this._kt!==dead+'/'+need){this._kt=dead+'/'+need;k.textContent=dead;this.$('killTot').textContent='/'+need;this.$('killp').style.color=dead>=need?'#9dff9d':'';}
     const rg=this.$('rings');if(rg){const rv=Math.floor(this.rings||0);if(this._rt!==rv){this._rt=rv;rg.textContent=rv;}}
@@ -1932,7 +1941,7 @@ class Game{
     if(this.input.fireHeld&&this.wCd<=0)this.fireWeapon();}
   fireWeapon(){
     const w=this.wpn,p=this.player,d=W[w.t];if(!w||w.ammo<=0)return;const a=this.aimDir();
-    p.yaw=Math.atan2(a.x,a.z);p.fireT=.25;p.recoil=1;this.wCd=d.cd;w.ammo--;
+    p.yaw=Math.atan2(a.x,a.z);p.fireT=.25;p.recoil=1;this.wCd=d.cd*(1-.14*(w.lv||0));w.ammo--;
     const mx=p.pos.x+Math.sin(p.yaw)*.6,my=p.pos.y+.72,mz=p.pos.z+Math.cos(p.yaw)*.6;
     if(w.t==='raio')this.fireBolt(mx,my,mz,a);else if(w.t==='leque'){for(const o of [-.5,-.25,0,.25,.5]){const c=Math.cos(o),sn=Math.sin(o);this.spawnShot('leque',mx,my,mz,{x:a.x*c-a.z*sn,y:0,z:a.x*sn+a.z*c,t:null});}}else this.spawnShot(w.t,mx,my,mz,a);
     this.audio.pew(w.t);this.particles.burst(mx,my,mz,5,2,d.col,.24,.25);

@@ -120,3 +120,10 @@ Para gerar o `index.html` offline: `npm i three@0.152.2`, copie `node_modules/th
 
 ## Câmera mais lenta e suave (lote 27)
 - Sensibilidade base ~40% menor no mouse, ~55% no toque; teclas e analógico mais lentos; movimento suavizado e com limite de velocidade. A opção "Velocidade da câmera" (Opções) vai de 0,25 a 2,5.
+
+## Polimento de jogabilidade (lote 28)
+- Câmera dá foco ao chefe quando ele está perto; títulos de fase animados.
+- Física por personagem (aceleração e gravidade); inclinação do corpo nas curvas.
+- Inimigos e chefes piscam antes de atirar/atacar; chefes entram em "fase furiosa" com metade da vida (mais projéteis).
+- Arma repetida sobe de nível (até 3): tiro mais rápido e mais munição.
+- Música acelera perto de chefe ou com 1 vida; botão "Desafiar um amigo" ao vencer fase.
