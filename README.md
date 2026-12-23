@@ -33,3 +33,8 @@ Para gerar o `index.html` offline: `npm i three@0.152.2`, copie `node_modules/th
 - Build: `python3 tools/build.py caminho/para/three.min.js`.
 - Mundo 6 "Colinas Quadriculadas" (fases 26 a 30): chão e paredes quadriculados, palmeiras e girassóis, rampas de impulso, linhas de velocidade e chefe final.
 - Efeitos de cinema (bloom, contraste, saturação e vinheta) ligados automaticamente em PC e na qualidade Alta; desligáveis em Opções.
+
+### Controles melhorados (celular e PC)
+- **Celular:** joystick flutuante (aparece onde você toca na metade esquerda, acompanha o dedo), empurrar até o fim corre sozinho, botões maiores com área segura de notch, tamanho ajustável, modo canhoto, vibração e câmera automática.
+- **PC:** correr automático opcional (Shift anda), roda do mouse dá zoom, botão esquerdo rola/mergulha e direito faz pisão (com mouse travado), Enter também pula, inverter câmera vertical.
+- **Controle (gamepad):** direcional digital, zona morta radial, correr proporcional ao analógico e vibração.
