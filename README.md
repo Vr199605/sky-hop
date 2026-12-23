@@ -114,3 +114,6 @@ Para gerar o `index.html` offline: `npm i three@0.152.2`, copie `node_modules/th
 
 ## Visual original (lote 25)
 - Canos viraram Portais de dobra (pedestal roxo com aro de energia); bloco "?" virou bloco de runa ✦; cascos viraram esferas âmbar; Fruta Gigante 🍐, Coração extra ❤️ e Sol ☀️ no lugar de cogumelo, 1-up e estrela; arcos de loop em azul-energia.
+
+## Modo vertical (lote 26)
+- O celular agora joga em pé: HUD reorganizado, botões e joystick na parte de baixo, avisos no alto e câmera com campo de visão ampliado em telas estreitas. Não pausa mais ao girar.

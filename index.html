@@ -80,7 +80,7 @@ html,body{overscroll-behavior:none}
 #tut{position:fixed;left:50%;bottom:22%;transform:translateX(-50%);z-index:6;background:rgba(14,22,48,.82);border:2px solid #ffd23f;border-radius:18px;padding:8px 18px;font-weight:800;font-size:clamp(14px,2.6vw,19px);text-align:center;display:none;max-width:min(88vw,420px);cursor:pointer}
 #tut small{display:block;font-size:12px;opacity:.75;font-weight:600;margin-top:2px}#tut.ok{border-color:#4fd16a;background:rgba(20,80,40,.85)}
 #rot{position:fixed;inset:0;z-index:20;background:#0a1030;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:22px;text-align:center;padding:24px;gap:14px}#rot b{font-size:64px;display:block}
-@media (orientation:portrait){body.touch.playing #rot{display:flex}}
+
 body.hc .pill,body.hc .rbtn,body.hc #tut,body.hc #toast,body.hc #cap{background:#000;border:3px solid #ffeb3b;color:#fff}
 body.hc .tb{background:#000;border:3px solid #ffeb3b;color:#ffeb3b}body.hc #joy{border-color:#ffeb3b;background:rgba(0,0,0,.45)}body.hc #knob{background:#ffeb3b}
 body.hc .card{background:#000;border:3px solid #ffeb3b}body.hc .big{outline:3px solid #fff}body.hc canvas#c{filter:contrast(1.2) saturate(1.2)}
@@ -96,6 +96,8 @@ body.hc .card{background:#000;border:3px solid #ffeb3b}body.hc .big{outline:3px 
 body.cb .arrow{color:#2ad4ff}body.cb #warn{background:radial-gradient(ellipse at center,rgba(0,120,255,0) 45%,rgba(0,150,255,.55) 100%)}
 @media (max-width:560px){#hudT{top:58px}#hudL{max-width:calc(100vw - 250px)}}
 body.touch #tut{bottom:calc(8% + 62px);max-width:min(40vw,380px);font-size:13px;padding:6px 12px}body.touch #toast{max-width:40vw;bottom:8%;font-size:15px;padding:8px 14px}
+@media (orientation:portrait){body.touch .pill{font-size:15px;padding:4px 10px;gap:6px}body.touch #hudT{top:12px;left:14px;transform:none}body.touch #hudL{top:96px;max-width:calc(100vw - 28px)}body.touch #hudR{top:12px;gap:6px}
+body.touch #toast{top:25%;bottom:auto;max-width:88vw;font-size:15px}body.touch #tut{bottom:auto;top:31%;max-width:88vw}body.touch #cap{top:36%}body.touch #joy{width:140px;height:140px}#jz{top:40%;width:52%}.card{max-width:94vw}}
 </style>
 </head>
 <body>
@@ -1515,7 +1517,7 @@ class CameraRig{
     c.lookAt(this.focus);
     const lat=player.vel.x*Math.cos(this.yaw)-player.vel.z*Math.sin(this.yaw);
     this.roll=damp(this.roll,clamp(-lat*.0045,-.05,.05),6,dt);c.rotateZ(this.roll);
-    const tf=60+Math.min(sp,10)*.9+(player.phase===2||player.diving?5:0);this.fov=damp(this.fov,tf,4,dt);c.fov=this.fov;c.updateProjectionMatrix();
+    const tf=60+Math.min(sp,10)*.9+(player.phase===2||player.diving?5:0);this.fov=damp(this.fov,tf,4,dt);{const as=c.aspect||1,k=as<1.15?Math.min(1.85,1.15/as):1;c.fov=k>1?Math.min(104,2*Math.atan(Math.tan(this.fov*Math.PI/360)*k)*180/Math.PI):this.fov;}c.updateProjectionMatrix();
   }
 }
 
@@ -1543,7 +1545,7 @@ class Game{
     {const gm=new THREE.MeshBasicMaterial({color:0x8fe3ff,transparent:true,opacity:.4,depthWrite:false}),gg=this.ghost=new THREE.Group(),b=new THREE.Mesh(new THREE.CapsuleGeometry(.3,.6,4,10),gm);b.position.y=.62;gg.add(b);const e1=new THREE.Mesh(new THREE.SphereGeometry(.1,8,6),gm);e1.position.set(0,.95,.28);gg.add(e1);gg.visible=false;gg.renderOrder=5;this.scene.add(gg);}
     this.rec=[];this.recNext=0;this.ghostData=null;
     this.player=new Player(this);this.checkpoint=new V3();
-    this.ui();this.applyOpt();this.loadLevel(0);this.resize();addEventListener('resize',()=>{this.resize();if(this.input.isTouch&&this.state==='playing'&&innerHeight>innerWidth*1.05)this.pause();});
+    this.ui();this.applyOpt();this.loadLevel(0);this.resize();addEventListener('resize',()=>{this.resize();});
     document.addEventListener('visibilitychange',()=>{if(document.hidden&&this.state==='playing')this.pause();});addEventListener('blur',()=>{if(this.state==='playing')this.pause();});addEventListener('pagehide',()=>{if(this.state==='playing')this.pause();});
     this.input.onLockChange=l=>{if(!l&&this.state==='playing'&&!this.input.isTouch)this.pause();};
     if(this.input.isTouch)document.body.classList.add('touch');
