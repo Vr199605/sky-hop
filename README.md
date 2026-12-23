@@ -66,3 +66,10 @@ Para gerar o `index.html` offline: `npm i three@0.152.2`, copie `node_modules/th
 - Árvores que atravessavam tijolos/plataformas não bloqueiam mais (bug do tijolo).
 - Ao pular de plataforma móvel o impulso dela é mantido (sem deslizar para o lado).
 - Nuvens de fundo ficam fora da área de jogo.
+
+## Novidades (lote 17)
+- Armas só de curto alcance (~5 m): chegue perto dos inimigos; sem mira que persegue.
+- Novas armas: 🔱 Leque (5 tiros), 🔥 Lança-chamas (atravessa inimigos). Raio e granada também com alcance curto.
+- Inimigos mais agressivos (perseguem de mais longe, atiram mais rápido); fases feitas à mão com o dobro de inimigos; fases geradas mais difíceis.
+- Chefes: mais vida, mais rápidos, sempre usam salto, rajadas e tiros em leque; bolhas precisam de mais acertos.
+- Estilo Mario/Sonic: 🟢 canos de dobra (fique 0,5 s em cima), 🌟 estrela de invencibilidade (9 s), além de blocos ?, tijolos, molas, pads de velocidade e anéis/moedas.
