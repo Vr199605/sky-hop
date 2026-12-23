@@ -1446,7 +1446,7 @@ class Game{
     const ar=this.$('arrows');this.arrows=[];for(let i=0;i<4;i++){const d=document.createElement('div');d.className='arrow';d.textContent='▲';ar.appendChild(d);this.arrows.push(d);}
   }
   act(a){
-    if(a==='play')this.start(Math.min(this.saveData.unlocked,LEVELS.length-1));
+    if(a==='new')this.start(0);else if(a==='play')this.start(Math.min(this.saveData.unlocked,LEVELS.length-1));
     else if(a==='noop'){}
     else if(a==='shop'){this.pvSel=null;this.showShop();}else if(a.startsWith('pvskin:')){this.pvSel.skin=a.slice(7);this.showShop();}else if(a.startsWith('pvhat:')){this.pvSel.hat=a.slice(6);this.showShop();}else if(a==='shopbuy')this.shopBuy();else if(a==='shopexit'){this.pvOn=false;this.pvSel=null;this.state='menu';this.showMenu();}
     else if(a.startsWith('world'))this.showWorld(parseInt(a.slice(5),10));
@@ -1461,7 +1461,7 @@ class Game{
   hide(){this._cfId=(this._cfId||0)+1;{const cv=document.getElementById('confetti');if(cv)cv.getContext('2d').clearRect(0,0,cv.width,cv.height);}this.ov.classList.remove('on');document.body.classList.add('playing');}
   fmt(t){const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1);}
   showMenu(){
-    let lv='<button class="big" data-act="play">▶ CONTINUAR · '+LEVELS[Math.min(this.saveData.unlocked,LEVELS.length-1)].name+'</button><div class="wmap">';
+    const un=Math.min(this.saveData.unlocked,LEVELS.length-1);let lv=un>0?'<button class="big" data-act="new">▶ JOGAR · '+LEVELS[0].name+'</button><button class="big alt" data-act="play">CONTINUAR · '+LEVELS[un].name+'</button><div class="wmap">':'<button class="big" data-act="new">▶ JOGAR</button><div class="wmap">';
     WORLDS.forEach((W,w)=>{const first=w*5,lock=first>this.saveData.unlocked&&!this.opt.free;let done=0,st=0;for(let i=first;i<first+5;i++){const d=this.saveData.lv[i];if(d){done++;st+=(d.rate||1);}}
       lv+='<button class="wnode'+(lock?' lock':'')+(done===5?' done':'')+(w%2?' r':'')+'" data-act="world'+w+'"><span class="wi">'+W.e+'</span><span><b>Mundo '+(w+1)+' · '+W.n+'</b><small>'+(lock?'🔒 Termine o mundo anterior':done+'/5 fases · ⭐ '+st+'/15')+'</small></span></button>';});lv+='</div>';
     const keys=this.input.isTouch?'<div class="small">Toque e arraste na metade esquerda: o joystick aparece onde você toca (empurre até o fim para correr) · botões à direita · arraste a metade direita para girar a câmera.</div>':'<div class="keys"><b>WASD / Setas</b><span>Mover</span><b>Espaço</b><span>Pular (segure = mais alto · no ar = duplo · na parede = pulo de parede)</span><b>Shift</b><span>Correr (ou andar, se o correr automático estiver ligado)</span><b>X / C / Ctrl</b><span>Pisão (quebra blocos rachados)</span><b>Z</b><span>Rolar no chão · mergulhar no ar</span><b>V</b><span>Agachar (+ pular = salto alto)</span><b>Mouse / Q E</b><span>Câmera (clique para travar o mouse · roda = zoom · botão esquerdo = rolar/mergulhar · direito = pisão)</span><b>F</b><span>Recentralizar câmera</span><b>P · R · M · F3</b><span>Pausa · Reiniciar · Mudo · Depurar</span></div>';
