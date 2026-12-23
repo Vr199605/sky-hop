@@ -117,3 +117,6 @@ Para gerar o `index.html` offline: `npm i three@0.152.2`, copie `node_modules/th
 
 ## Modo vertical (lote 26)
 - O celular agora joga em pé: HUD reorganizado, botões e joystick na parte de baixo, avisos no alto e câmera com campo de visão ampliado em telas estreitas. Não pausa mais ao girar.
+
+## Câmera mais lenta e suave (lote 27)
+- Sensibilidade base ~40% menor no mouse, ~55% no toque; teclas e analógico mais lentos; movimento suavizado e com limite de velocidade. A opção "Velocidade da câmera" (Opções) vai de 0,25 a 2,5.
