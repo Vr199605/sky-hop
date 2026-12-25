@@ -1989,7 +1989,7 @@ class Game{
     }else gd.style.display='none';
     // chefe
     const boss=lvl.enemies.find(e=>e.type==='boss');const bb=this.$('bossBar');
-    if(boss&&boss.alive&&this.state==='playing'&&Math.hypot(boss.pos.x-p.pos.x,boss.pos.z-p.pos.z)<40){bb.style.display='block';bb.firstChild.textContent=boss.jr?'BOWSER JR.':'CHEFE';this.$('bossFill').style.width=(Math.max(0,boss.hp)/boss.hpMax*100)+'%';}else bb.style.display='none';
+    if(boss&&boss.alive&&this.state==='playing'&&Math.hypot(boss.pos.x-p.pos.x,boss.pos.z-p.pos.z)<40){bb.style.display='block';bb.firstChild.textContent=boss.jr?'PEQUENO REI':'CHEFE';this.$('bossFill').style.width=(Math.max(0,boss.hp)/boss.hpMax*100)+'%';}else bb.style.display='none';
   }
   /* ---------- depuracao ---------- */
   toggleDebug(){this.debug=!this.debug;this.$('dbg').style.display=this.debug?'block':'none';
