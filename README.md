@@ -133,3 +133,9 @@ Para gerar o `index.html` offline: `npm i three@0.152.2`, copie `node_modules/th
 
 ## Zoom acidental no iPhone (lote 30)
 - Bloqueio de zoom por pinça e toque duplo no Safari (iOS ignora `user-scalable=no`) e reset automático se a página ficar ampliada.
+
+## Lote 31 — originalidade (auditoria de marcas)
+- Rótulo do chefe "BOWSER JR." → "PEQUENO REI".
+- Moeda dourada → cristal violeta (octaedro); ícone do HUD e emoji 🪙 → 🔮.
+- Meta: estrela dourada + bandeira → cristal ciano com anel giratório.
+- IDs internos renomeados: sonic→faisca, tails→helice, knuckles→garra, amy→martela, shadow→sombra, metal→titanio, cosmo→astra, cappy→chapeu, emerald→gema, mushroom→fruta, oneup→coracao. Saves antigos migram sozinhos (`window.__MIGC`).
