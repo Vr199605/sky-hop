@@ -140,8 +140,9 @@ Para gerar o `index.html` offline: `npm i three@0.152.2`, copie `node_modules/th
 - Meta: estrela dourada + bandeira → cristal ciano com anel giratório.
 - IDs internos renomeados: sonic→faisca, tails→helice, knuckles→garra, amy→martela, shadow→sombra, metal→titanio, cosmo→astra, cappy→chapeu, emerald→gema, mushroom→fruta, oneup→coracao. Saves antigos migram sozinhos (`window.__MIGC`).
 
-## Lote 32 — tela ampliada / "tela cheia" no celular
+## Lote 32–33 — tela ampliada / "tela cheia" no celular
 - Campos (input/select/textarea) com fonte ≥16px: o iOS não amplia mais a página ao focar neles.
 - `html{position:fixed}` + guarda de zoom reforçada (checa a cada 1 s e ao tocar, girar, voltar ao app).
 - Botão TELA CHEIA só trava paisagem se o aparelho já estiver deitado (em retrato não gira mais a tela).
 - Cartões de aviso/tutorial menores no modo retrato; rótulo de versão (v32) visível nos menus e no relatório de bug.
+- v33: bloqueio de duplo toque também nos botões de jogo (antes só ignorava botões), `touchstart` com 2+ dedos cancelado, viewport recriado (meta substituída) ao detectar zoom, e botão vermelho "Toque aqui para restaurar a tela" se o zoom insistir (recarrega como último recurso).
