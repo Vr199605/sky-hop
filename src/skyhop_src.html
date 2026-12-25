@@ -251,11 +251,11 @@ class Input{
     return {x,y,m:Math.min(1,l)};
   }
   cam(dt){
-    let yaw=-this.mdx*0.0017*this.sens,pitch=this.mdy*0.0015*this.sens*(this.invy?-1:1);
-    if(this.kd(...this.km.camL))yaw+=1.5*dt;if(this.kd(...this.km.camR))yaw-=1.5*dt;
-    yaw-=this.ax[2]*1.9*dt;pitch+=this.ax[3]*1.2*dt*(this.invy?-1:1);
+    let yaw=-this.mdx*0.0026*this.sens,pitch=this.mdy*0.0021*this.sens*(this.invy?-1:1);
+    if(this.kd(...this.km.camL))yaw+=2.3*dt;if(this.kd(...this.km.camR))yaw-=2.3*dt;
+    yaw-=this.ax[2]*2.8*dt;pitch+=this.ax[3]*1.7*dt*(this.invy?-1:1);
     /* suavização: o movimento vai para um acumulador e sai aos poucos, com limite de velocidade */
-    const B=this.cb||(this.cb={y:0,p:0});B.y+=yaw;B.p+=pitch;const k=Math.min(1,dt*14),my=2.4*this.sens*dt+.01,mp=1.6*this.sens*dt+.006;
+    const B=this.cb||(this.cb={y:0,p:0});B.y+=yaw;B.p+=pitch;const k=Math.min(1,dt*24),my=5*this.sens*dt+.02,mp=3.2*this.sens*dt+.012;
     let oy=B.y*k,op=B.p*k;oy=Math.max(-my,Math.min(my,oy));op=Math.max(-mp,Math.min(mp,op));B.y-=oy;B.p-=op;if(Math.abs(B.y)<1e-4)B.y=0;if(Math.abs(B.p)<1e-4)B.p=0;
     return {yaw:oy,pitch:op};
   }
@@ -1232,8 +1232,8 @@ class Player{
       }else if(ctl.jumpHit&&!this.grounded&&this.wallT>0&&this.coyote<=0){
         this.vel.y=13.6;this.vel.x=this.wallN.x*7.8;this.vel.z=this.wallN.z*7.8;this.yaw=Math.atan2(this.wallN.x,this.wallN.z);this.jumpsUsed=1;this.jumping=true;this.wallT=0;this.diving=false;this.sqv=4;
         G.audio.wall();G.particles.burst(this.pos.x-this.wallN.x*.3,this.pos.y+.6,this.pos.z-this.wallN.z*.3,8,2,0xf2ecdc,.28,.4,1,-3);
-      }else if(ctl.jumpHit&&!this.grounded&&this.coyote<=0&&this.jumpsUsed<2){
-        this.vel.y=13.2*(G.fx.jump>0?1.3:1);this.jumpsUsed=2;this.jumping=true;this.flipT=.55;this.flipSign=1;this.sqv=5;this.diving=false;G.audio.jump2();G.particles.ring(this.pos.x,this.pos.y+.2,this.pos.z,8,2.6,0xbfe3ff,.3);
+      }else if(ctl.jumpHit&&!this.grounded&&this.coyote<=0&&this.jumpsUsed<3){
+        const tri=this.jumpsUsed===2;this.vel.y=(tri?14.6:13.2)*(G.fx.jump>0?1.3:1);this.jumpsUsed=tri?3:2;this.jumping=true;this.flipT=tri?.7:.55;this.flipSign=tri?-1:1;this.sqv=tri?6:5;this.diving=false;G.audio.jump2();if(tri){G.audio.jump2();}G.particles.ring(this.pos.x,this.pos.y+.2,this.pos.z,tri?12:8,tri?3.4:2.6,tri?0xffe27a:0xbfe3ff,.3);
       }
     }
     // pisao
@@ -1907,7 +1907,7 @@ class Game{
     if(this.curLevel!==0||sd.tutDone||this.state!=='playing'||this.daily){this.tutHide();return;}
     const p=this.player,T=this.input.isTouch,S=this.tutS||(this.tutS={i:0,ok:0,mv:0});
     const K=T?['o joystick','o botão PULAR','o botão PULAR de novo, no ar','o botão PISÃO','o botão DIVE/ROLL']:['WASD ou as setas','Espaço','Espaço de novo, no ar','X (ou C)','Z'];
-    const steps=[['Ande com '+K[0],()=>S.mv>.8],['Pule com '+K[1],()=>p.jumpsUsed>=1],['Pulo duplo: aperte '+K[2],()=>p.jumpsUsed>=2],['Pule e, no ar, faça o pisão com '+K[3],()=>p.phase>0],['No chão, role com '+K[4],()=>p.rollT>0]];
+    const steps=[['Ande com '+K[0],()=>S.mv>.8],['Pule com '+K[1],()=>p.jumpsUsed>=1],['Pulo duplo e triplo: aperte '+K[2]+' mais de uma vez no ar',()=>p.jumpsUsed>=2],['Pule e, no ar, faça o pisão com '+K[3],()=>p.phase>0],['No chão, role com '+K[4],()=>p.rollT>0]];
     if(this.tutHold>0){this.tutHold-=dt;if(this.tutHold<=0){this.tutHold=0;e.classList.remove('ok');}else return;}
     if(S.i>=steps.length){sd.tutDone=true;sd.bank=(sd.bank||0)+10;this.writeSave();this.toast('Tutorial completo! +10 🔮 🎉',3000);this.tutHide();return;}
     if(p.speed>2.5&&p.grounded)S.mv+=dt;
@@ -2029,7 +2029,7 @@ class Game{
   }
   frameCommon(dt,camAxes){
     {const ca=camAxes,inp=this.input;if(ca.yaw||ca.pitch)this.camIdle=0;else this.camIdle=(this.camIdle||0)+dt;
-      const cm=this.opt.cmode||(this.opt.acam===false?'manual':'auto'),fw=cm==='follow';if(cm!=='manual'&&this.state==='playing'&&this.camIdle>(fw?.2:.7)&&this.rig.recT<=0&&this.player.hurtT<=0){const p=this.player,sp=Math.hypot(p.vel.x,p.vel.z);if(sp>(fw?1.5:3)){const lat=(p.vel.x*Math.cos(this.rig.yaw)-p.vel.z*Math.sin(this.rig.yaw))/sp;camAxes={yaw:ca.yaw+lat*Math.min(1,sp/(fw?4:7))*(fw?2.4:.9)*dt,pitch:ca.pitch};}}
+      const cm=this.opt.cmode||(this.opt.acam===false?'manual':'auto'),fw=cm==='follow';if(cm!=='manual'&&this.state==='playing'&&this.camIdle>(fw?.2:.7)&&this.rig.recT<=0&&this.player.hurtT<=0){const p=this.player,sp=Math.hypot(p.vel.x,p.vel.z);if(sp>(fw?1.5:3)){const lat=(p.vel.x*Math.cos(this.rig.yaw)-p.vel.z*Math.sin(this.rig.yaw))/sp;camAxes={yaw:ca.yaw+lat*Math.min(1,sp/(fw?4:7))*(fw?3.6:1.2)*dt,pitch:ca.pitch};}}
       if(inp.wheel&&this.state==='playing'){this.rig.dist=Math.max(5,Math.min(14,this.rig.dist+inp.wheel*.8));inp.wheel=0;}}
     this.level.visual(dt);this.updateAim();this.player.animate(dt,this.level);this.recTick();this.ghostUpdate();
     this.rig.update(dt,camAxes,this.player,this.level);this.particles.update(dt);

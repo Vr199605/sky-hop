@@ -146,3 +146,7 @@ Para gerar o `index.html` offline: `npm i three@0.152.2`, copie `node_modules/th
 - Botão TELA CHEIA só trava paisagem se o aparelho já estiver deitado (em retrato não gira mais a tela).
 - Cartões de aviso/tutorial menores no modo retrato; rótulo de versão (v32) visível nos menus e no relatório de bug.
 - v33: bloqueio de duplo toque também nos botões de jogo (antes só ignorava botões), `touchstart` com 2+ dedos cancelado, viewport recriado (meta substituída) ao detectar zoom, e botão vermelho "Toque aqui para restaurar a tela" se o zoom insistir (recarrega como último recurso).
+
+## Lote 34 — câmera estilo Roblox + salto triplo
+- Câmera mais rápida e direta: mouse/toque 0,0026 rad/px (400 px ≈ 60°), teclas 2,3, analógico 2,8/1,7, suavização mais curta e teto de velocidade maior; câmera que segue o boneco e a automática também ficaram mais ágeis. O controle "Velocidade da câmera" continua nas opções.
+- Salto triplo: no ar, 3º toque em PULAR dá um impulso maior com giro para trás e anel dourado (vale após pulo normal, quique em inimigo ou parede).
